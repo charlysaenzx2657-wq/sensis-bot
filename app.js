@@ -1267,7 +1267,7 @@ let _fxCapMs=0,_fxDt=[]; // _fxCapMs: tope de cuadros del fondo; 0 = sin tope. S
 function _fxRaf(cb){
   return requestAnimationFrame(function w(t){
     const b=document.body, scrolling=b.classList.contains("is-scrolling");
-    if(document.hidden||Date.now()<_fxHoldUntil||b.classList.contains("ov-open")||(scrolling&&t-_fxLast<30)||t-_fxLast<_fxCapMs){ fxRAF=requestAnimationFrame(w); return; }
+    if(document.hidden||Date.now()<_fxHoldUntil||b.classList.contains("ov-open")||t-_fxLast<_fxCapMs){ fxRAF=requestAnimationFrame(w); return; }
     // Auto-ahorro: si el fondo no logra ~45 fps (mediana > 22 ms entre cuadros, sin contar scroll ni pausas), se fija a ~30 fps estables,
     // que se ven más fluidos que 35-45 fps irregulares y liberan CPU/GPU para el resto de la app.
     if(!_fxCapMs&&_fxLast&&!scrolling){
@@ -4950,7 +4950,7 @@ async function entrar(googleUID=null){
   // Registrar/actualizar usuario con UID
   const _prevUD=uSnapForMeet&&uSnapForMeet.exists()?uSnapForMeet.data():null;
   const {streak:_myStreak,lastLoginDay:_todayKey}=_computeStreak(_prevUD);
-  window._myStreak=_myStreak;
+  window._myStreak=_myStreak; window._streakDay=_todayKey;
   const _sf=document.getElementById("streakFloat");
   if(_sf){ _sf.style.display=_myStreak>0?"flex":"none"; document.getElementById("streakFloatNum").textContent=_myStreak; if(window._streakFit) setTimeout(window._streakFit,0); }
   const _baseDoc={nickname:n, uid:myUID, did:DEVICE_ID, googleAccount:isGoogleUser, lastSeen:serverTimestamp(), online:true, meetId, streak:_myStreak, lastLoginDay:_todayKey};
@@ -5588,6 +5588,21 @@ window.addEventListener("beforeunload",()=>{
   const nick=localStorage.getItem(_xd("ODEsODQ=",0x36));
   if(nick) setDoc(doc(db,_C.u(),nick),{online:false,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
 });
+// Racha: antes solo se calculaba al entrar (entrar()); si la app quedaba abierta o en segundo plano de un día para otro la racha nunca avanzaba.
+// Ahora se recalcula al volver a la app y cada 10 min si cambió el día.
+async function _refreshStreak(){
+  const nick=localStorage.getItem(_xd("ODEsODQ=",0x36));
+  if(!nick||!window._streakDay||window._streakDay===getToday()) return;
+  try{
+    const uRef=doc(db,_C.u(),nick), snap=await getDoc(uRef);
+    const {streak,lastLoginDay}=_computeStreak(snap.exists()?snap.data():null);
+    window._myStreak=streak; window._streakDay=lastLoginDay;
+    const sf=document.getElementById("streakFloat");
+    if(sf){ sf.style.display=streak>0?"flex":"none"; document.getElementById("streakFloatNum").textContent=streak; if(window._streakFit) setTimeout(window._streakFit,0); }
+    await setDoc(uRef,{streak,lastLoginDay},{merge:true});
+  }catch(e){ console.error("racha:",e); }
+}
+setInterval(_refreshStreak,600000);
 // Marcar online al volver (foco en la pestaña)
 document.addEventListener("visibilitychange",()=>{
   const nick=localStorage.getItem(_xd("ODEsODQ=",0x36));
@@ -5596,6 +5611,7 @@ document.addEventListener("visibilitychange",()=>{
     setDoc(doc(db,_C.u(),nick),{online:false,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
   } else {
     setDoc(doc(db,_C.u(),nick),{online:true,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
+    _refreshStreak();
   }
 });
 

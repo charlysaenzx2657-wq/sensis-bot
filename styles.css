@@ -663,11 +663,14 @@ body:not(.in-app) .hsub{display:none;} /* contador de conectados y sensis: solo 
 /* Chat <-> feed: el panel se despega de la pestaña tocada (origen calculado por JS) */
 .panel-pre{opacity:0!important;}
 #feedPanel,#myPanel{animation:none!important;}
-@keyframes boxOut{from{opacity:1;transform:none;}to{opacity:0;transform:translateX(var(--bo,-44px)) scale(.9);}}
-#chatScreen.tab-anim{position:relative;overflow:hidden;}
-#feedToolbar.panel-out,#feedPanel.panel-out,#feedInputArea.panel-out,#myPanel.panel-out{transform-origin:50% 50%;animation:boxOut .42s cubic-bezier(.4,0,.7,.3) both!important;} /* la pantalla que abandonas se aleja mientras entra la otra */
-@keyframes boxIn{from{opacity:0;transform:translateX(var(--bx,44px)) scale(.9);}to{opacity:1;transform:none;}}
-#feedPanel.panel-in,#myPanel.panel-in{transform-origin:50% 50%;animation:boxIn .5s cubic-bezier(.22,1,.36,1) both!important;} /* cambio EN VIVO <-> chat: la pantalla entra como una caja, como al cambiar de pantalla en el celular */
+@keyframes pageOut{from{transform:rotateY(0deg);}to{transform:rotateY(var(--pr,-90deg));}}
+@keyframes pageShade{from{opacity:0;}to{opacity:1;}}
+#chatScreen.tab-anim{position:relative;overflow:hidden;perspective:1500px;}
+/* cambio EN VIVO <-> MI CHAT como pasar la hoja de un libro: la pantalla que abandonas gira sobre el borde (sin desvanecerse) y deja ver la nueva debajo */
+#feedToolbar.panel-out,#feedPanel.panel-out,#feedInputArea.panel-out,#myPanel.panel-out{animation:pageOut .65s cubic-bezier(.5,0,.3,1) both!important;backface-visibility:hidden;}
+#feedToolbar.panel-out::after,#feedPanel.panel-out::after,#feedInputArea.panel-out::after,#myPanel.panel-out::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(var(--sh,to right),rgba(0,0,0,.6),rgba(0,0,0,0) 75%);animation:pageShade .65s ease-in both;}
+@keyframes pageIn{from{transform:scale(.94);}to{transform:none;}}
+#feedPanel.panel-in,#myPanel.panel-in{transform-origin:50% 50%;animation:pageIn .65s cubic-bezier(.5,0,.3,1) both!important;} /* la pantalla nueva queda debajo de la hoja y se asienta sin desvanecerse */ /* cambio EN VIVO <-> chat: la pantalla entra como una caja, como al cambiar de pantalla en el celular */
 .overlay:not(.show) .mbox{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto;} /* menús/ventanas cerrados: sin blur ni capa de GPU; vuelven al abrir */
 /* Chat: cada burbuja nueva se despega de la barra de escribir */
 #myMsgs>*:not(.bub-sensi){--sx:.4;--sy:.12;animation:detach .75s var(--ease-spring) both;}

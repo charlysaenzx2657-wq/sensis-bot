@@ -3420,10 +3420,12 @@ function switchTab(t){
   document.getElementById("myPanel").style.display=t==="mio"?"flex":"none";
   if(_lv.length){
     _chat.classList.add("tab-anim");
-    _lv.forEach(o=>{ const e=o.e; e.style.display=o.d; e.style.cssText+=";position:absolute;left:"+o.l+"px;top:"+o.tp+"px;width:"+o.w+"px;height:"+o.h+"px;margin:0;box-sizing:border-box;z-index:0;pointer-events:none;"; e.style.setProperty("--bo",t==="mio"?"-44px":"44px"); e.classList.add("panel-out"); });
+    _lv.forEach(o=>{ const e=o.e; e.style.display=o.d; e.style.cssText+=";position:absolute;left:"+o.l+"px;top:"+o.tp+"px;width:"+o.w+"px;height:"+o.h+"px;margin:0;box-sizing:border-box;z-index:2;pointer-events:none;";
+      // hoja de libro: la bisagra es el borde del chat (izquierda al avanzar a MI CHAT, derecha al volver a EN VIVO); todas las piezas giran sobre el mismo eje
+      const fwd=(t==="mio"); e.style.transformOrigin=(fwd?-o.l:_chat.clientWidth-o.l)+"px 50%"; e.style.setProperty("--pr",fwd?"-90deg":"90deg"); e.style.setProperty("--sh",fwd?"to right":"to left"); e.classList.add("panel-out"); });
     let tm=null;
     const done=()=>{ clearTimeout(tm); _lv.forEach(o=>{ o.e.classList.remove("panel-out"); o.e.style.cssText=o.css; o.e.style.display="none"; }); _chat.classList.remove("tab-anim"); if(_tabLeaveDone===done) _tabLeaveDone=null; };
-    tm=setTimeout(done,460); _tabLeaveDone=done;
+    tm=setTimeout(done,720); _tabLeaveDone=done;
   }
   if(t==="feed"){ const fp=document.getElementById("feedPanel"); _enterPanel(fp,fp,-1); }
   if(t==="mio"){ _enterPanel(document.getElementById("myMsgs"),document.getElementById("myPanel"),1); }

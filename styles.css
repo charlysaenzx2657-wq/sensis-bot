@@ -23,7 +23,7 @@ body.t-matrix{background:#000!important;}
    (--dx/--dy) puestas desde JS, así una sola regla sirve para las 4. */
 .sw-burst{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px 1px rgba(var(--ac-rgb),0.9);pointer-events:none;z-index:99999;animation:swBurst 0.55s cubic-bezier(0.16,1,0.3,1) forwards;}
 @keyframes swBurst{0%{transform:translate(0,0) scale(1);opacity:1;}100%{transform:translate(var(--dx),var(--dy)) scale(0.2);opacity:0;}}
-#streakFloat{position:fixed;top:70px;right:12px;z-index:150;display:flex;align-items:center;gap:5px;background:rgba(4,7,15,0.88);backdrop-filter:blur(8px);border:1px solid rgba(255,136,68,0.45);border-radius:30px;padding:7px 13px;font-size:12px;font-weight:900;color:#FF8844;box-shadow:0 4px 16px rgba(0,0,0,0.4);cursor:pointer;animation:streakFloatPulse 2.4s ease-in-out infinite;}
+#streakFloat{position:fixed;top:70px;right:12px;z-index:150;display:flex;align-items:center;gap:5px;background:rgba(4,7,15,0.88);backdrop-filter:blur(5px);border:1px solid rgba(255,136,68,0.45);border-radius:30px;padding:7px 13px;font-size:12px;font-weight:900;color:#FF8844;box-shadow:0 4px 16px rgba(0,0,0,0.4);cursor:pointer;animation:streakFloatPulse 2.4s ease-in-out infinite;}
 @keyframes streakFloatPulse{0%,100%{box-shadow:0 4px 16px rgba(0,0,0,0.4);}50%{box-shadow:0 4px 20px rgba(255,136,68,0.45);}}
 /* Fondo personalizado subido por el usuario: la imagen se aplica vía
    body.style.backgroundImage (no puede ser una clase CSS porque la imagen es
@@ -108,7 +108,7 @@ canvas#fx{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-e
    Borde con luz arriba-izquierda y sombra abajo-derecha, brillo interior y sombra con el color del acento.
    Blur SOLO en barras, ventanas y botones principales; tarjetas y burbujas llevan el mismo look sin blur propio. */
 body.glass{
-  --gl-blur:20px;
+  --gl-blur:14px;
   --gl-hi:linear-gradient(155deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.10) 35%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.18) 100%);
   --gl-spec:radial-gradient(130% 90% at 8% -8%,rgba(255,255,255,.46),rgba(255,255,255,0) 52%);
   --gl-edge:inset 0 1.5px 0 rgba(255,255,255,.66),inset 1px 0 0 rgba(255,255,255,.28),inset 0 -1.5px 0 rgba(255,255,255,.22),inset -1px 0 0 rgba(255,255,255,.12),inset 0 0 18px rgba(255,255,255,.07);
@@ -232,7 +232,7 @@ button:focus-visible,.cbtn:focus-visible,.obtn:focus-visible{outline:none;}
 #app{width:100%;max-width:none;height:100vh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:1;}
 
 /* ── HEADER ── */
-.header{flex-shrink:0;background:linear-gradient(135deg,color-mix(in srgb, var(--ac) 16%, #04070f),color-mix(in srgb, var(--ac) 24%, #04070f));border-bottom:1px solid rgba(var(--ac-rgb),0.15);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;backdrop-filter:blur(10px);}
+.header{flex-shrink:0;background:linear-gradient(135deg,color-mix(in srgb, var(--ac) 16%, #04070f),color-mix(in srgb, var(--ac) 24%, #04070f));border-bottom:1px solid rgba(var(--ac-rgb),0.15);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;backdrop-filter:blur(7px);}
 .hcenter{text-align:center;flex:1;}
 .header h1{font-size:18px;font-weight:900;letter-spacing:3px;background:linear-gradient(135deg,#fff,var(--ac),color-mix(in srgb,var(--ac) 70%,black));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:glow 3s ease-in-out infinite;will-change:filter;}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 6px rgba(var(--ac-rgb),0.4));}50%{filter:drop-shadow(0 0 14px rgba(var(--ac-rgb),0.8));}}
@@ -1030,7 +1030,8 @@ body.ui-gen #genForm.has-out~#genSpecsBox{display:block;}
 /* El resultado de la sensi, sin aspecto de chat: sin 🤖 ni burbuja, directo como panel debajo del cuadro de specs */
 body.ui-gen .mw.bot::before,body.ui-gen .mw.user::before{display:none;}
 body.ui-gen #myMsgs .bub.bub-sensi{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
-body.ui-gen #myMsgs .bub.bub-sensi::before{display:none!important;}
+body.ui-gen #myMsgs .bub.bub-sensi::before,body.ui-gen #myMsgs .bub.bub-sensi::after{display:none!important;} /* cuadro de resultados sin reflejo de vidrio */
+body.ui-gen #myMsgs .stbl-cell{box-shadow:none!important;}
 body.ui-gen #myMsgs{padding:12px 14px 80px;}
 body.ui-gen #myMsgs .mw{animation:gpFade .4s ease both;}
 @keyframes gpFade{from{opacity:0;}to{opacity:1;}}

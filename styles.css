@@ -663,6 +663,9 @@ body:not(.in-app) .hsub{display:none;} /* contador de conectados y sensis: solo 
 /* Chat <-> feed: el panel se despega de la pestaña tocada (origen calculado por JS) */
 .panel-pre{opacity:0!important;}
 #feedPanel,#myPanel{animation:none!important;}
+@keyframes boxOut{from{opacity:1;transform:none;}to{opacity:0;transform:translateX(var(--bo,-44px)) scale(.9);}}
+#chatScreen.tab-anim{position:relative;overflow:hidden;}
+#feedToolbar.panel-out,#feedPanel.panel-out,#feedInputArea.panel-out,#myPanel.panel-out{transform-origin:50% 50%;animation:boxOut .42s cubic-bezier(.4,0,.7,.3) both!important;} /* la pantalla que abandonas se aleja mientras entra la otra */
 @keyframes boxIn{from{opacity:0;transform:translateX(var(--bx,44px)) scale(.9);}to{opacity:1;transform:none;}}
 #feedPanel.panel-in,#myPanel.panel-in{transform-origin:50% 50%;animation:boxIn .5s cubic-bezier(.22,1,.36,1) both!important;} /* cambio EN VIVO <-> chat: la pantalla entra como una caja, como al cambiar de pantalla en el celular */
 .overlay:not(.show) .mbox{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto;} /* menús/ventanas cerrados: sin blur ni capa de GPU; vuelven al abrir */

@@ -3380,7 +3380,7 @@ function _enterPanel(scrollEl,fadeEl,dir){
     });
   });
 }
-let _tabPrev="mio";
+let _tabPrev="mio", _tabLeaveDone=null;
 // El indicador se estira como una liga al viajar de una pestaña a otra.
 function _stretchIndicator(ind,from,to){
   try{
@@ -3401,10 +3401,30 @@ function switchTab(t){
     ind.style.transform=(t==="feed")?"translateX(0%)":"translateX(100%)";
     if(changed) _stretchIndicator(ind,t==="feed"?100:0,t==="feed"?0:100);
   }
+  // La pantalla que sale se queda un momento (en posición absoluta) y se aleja mientras entra la nueva: se ve que abandonas una y entras a la otra
+  const _chat=document.getElementById("chatScreen");
+  if(_tabLeaveDone) _tabLeaveDone();
+  const _lv=[];
+  if(changed&&_chat&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
+    const cr=_chat.getBoundingClientRect();
+    (t==="feed"?["myPanel"]:["feedToolbar","feedPanel","feedInputArea"]).forEach(id=>{
+      const e=document.getElementById(id); if(!e) return;
+      const cs=getComputedStyle(e); if(cs.display==="none") return;
+      const r=e.getBoundingClientRect();
+      _lv.push({e,css:e.style.cssText,d:cs.display,l:r.left-cr.left-_chat.clientLeft,tp:r.top-cr.top-_chat.clientTop,w:r.width,h:r.height});
+    });
+  }
   document.getElementById("feedToolbar").style.display=(t==="feed")?"":"none";
   document.getElementById("feedPanel").style.display=t==="feed"?"flex":"none";
   document.getElementById("feedInputArea").style.display=t==="feed"?"flex":"none";
   document.getElementById("myPanel").style.display=t==="mio"?"flex":"none";
+  if(_lv.length){
+    _chat.classList.add("tab-anim");
+    _lv.forEach(o=>{ const e=o.e; e.style.display=o.d; e.style.cssText+=";position:absolute;left:"+o.l+"px;top:"+o.tp+"px;width:"+o.w+"px;height:"+o.h+"px;margin:0;box-sizing:border-box;z-index:0;pointer-events:none;"; e.style.setProperty("--bo",t==="mio"?"-44px":"44px"); e.classList.add("panel-out"); });
+    let tm=null;
+    const done=()=>{ clearTimeout(tm); _lv.forEach(o=>{ o.e.classList.remove("panel-out"); o.e.style.cssText=o.css; o.e.style.display="none"; }); _chat.classList.remove("tab-anim"); if(_tabLeaveDone===done) _tabLeaveDone=null; };
+    tm=setTimeout(done,460); _tabLeaveDone=done;
+  }
   if(t==="feed"){ const fp=document.getElementById("feedPanel"); _enterPanel(fp,fp,-1); }
   if(t==="mio"){ _enterPanel(document.getElementById("myMsgs"),document.getElementById("myPanel"),1); }
 }

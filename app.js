@@ -3056,6 +3056,7 @@ function _repaintSensiTables(){ document.querySelectorAll(".stbl-cell").forEach(
 // Medidor de media luna (General) y animación de números/barras al revelar la sensi
 const _STBL_GAUGE='<svg viewBox="0 0 200 108" aria-hidden="true"><path class="stbl-g0" d="M12 100A88 88 0 0 1 188 100"/><path class="stbl-g2" pathLength="100" d="M12 100A88 88 0 0 1 188 100"/><path class="stbl-g1" pathLength="100" d="M12 100A88 88 0 0 1 188 100"/></svg>';
 function _stblAnimate(b){
+  _freezeFx(2400); // pausa el fondo animado mientras se revela la sensi (medidor, números, barras, chispas): evita las líneas/glitch de la GPU
   const reduce=(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const run=()=>{
     const g=b.querySelector(".stbl-g1"), g2=b.querySelector(".stbl-g2");

@@ -345,7 +345,7 @@ button:focus-visible,.cbtn:focus-visible,.obtn:focus-visible{outline:none;}
 @keyframes sensiShine{0%{transform:translateX(-120%);}100%{transform:translateX(120%);}}
 /* Chispas de la sensi: propia (no comparte animación con las bolitas de los
    interruptores) para poder hacerla más lenta sin afectar la del switch. */
-.sensi-spark{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px 1px rgba(var(--ac-rgb),0.9);pointer-events:none;z-index:99999;animation:sensiSpark 0.95s cubic-bezier(0.16,1,0.3,1) forwards;}
+.sensi-spark{position:fixed;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,var(--ac) 38%,rgba(var(--ac-rgb),0) 72%);pointer-events:none;z-index:99999;animation:sensiSpark 0.95s cubic-bezier(0.16,1,0.3,1) forwards;}
 @keyframes sensiSpark{0%{transform:translate(0,0) scale(1);opacity:1;}100%{transform:translate(var(--dx),var(--dy)) scale(0.2);opacity:0;}}
 .bub.bot{background:color-mix(in srgb, var(--ac) 16%, #04070f);border:1px solid rgba(var(--ac-rgb),0.13);border-radius:5px 19px 19px 19px;}
 .bub.user{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,black));border-radius:19px 5px 19px 19px;}

@@ -663,7 +663,9 @@ body:not(.in-app) .hsub{display:none;} /* contador de conectados y sensis: solo 
 /* Chat <-> feed: el panel se despega de la pestaña tocada (origen calculado por JS) */
 .panel-pre{opacity:0!important;}
 #feedPanel,#myPanel{animation:none!important;}
-#feedPanel.panel-in,#myPanel.panel-in{--sx:.5;--sy:.08;transform-origin:var(--ox,50%) var(--oy,0px);animation:detach .8s var(--ease-soft) both!important;}
+@keyframes boxIn{from{opacity:0;transform:translateX(var(--bx,44px)) scale(.9);}to{opacity:1;transform:none;}}
+#feedPanel.panel-in,#myPanel.panel-in{transform-origin:50% 50%;animation:boxIn .5s cubic-bezier(.22,1,.36,1) both!important;} /* cambio EN VIVO <-> chat: la pantalla entra como una caja, como al cambiar de pantalla en el celular */
+.overlay:not(.show) .mbox{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto;} /* menús/ventanas cerrados: sin blur ni capa de GPU; vuelven al abrir */
 /* Chat: cada burbuja nueva se despega de la barra de escribir */
 #myMsgs>*:not(.bub-sensi){--sx:.4;--sy:.12;animation:detach .75s var(--ease-spring) both;}
 #myMsgs>.bub.bot,#myMsgs>.bub.adm{transform-origin:18% calc(100% + 64px);}
@@ -778,7 +780,7 @@ body:not(.in-app) .hdr-strip{display:none;}
 body.hdr-hidden .hdr-strip{height:0;opacity:1;pointer-events:auto;} /* sin franja: el botón de mostrar flota y las pestañas suben hasta arriba */
 .header{transition:margin-top .42s cubic-bezier(.22,1,.36,1),opacity .3s ease,transform .42s cubic-bezier(.22,1,.36,1);}
 body.hdr-hidden .header{margin-top:calc(-1 * var(--hdr-h,170px));opacity:0;transform:translateY(-14px);pointer-events:none;}
-body.hdr-gone .header{visibility:hidden;}
+body.hdr-gone .header{display:none;} /* oculta del todo: sin blur, sin color, sin pintar hasta que se despliegue */
 body.hdr-nt .header,body.hdr-nt .hdr-strip{transition:none!important;}
 /* Pestañas EN VIVO / MI CHAT más pequeñas (no ocupan todo el ancho) */
 body .tabs{width:min(240px,64%);margin:6px auto 4px;padding:3px;}

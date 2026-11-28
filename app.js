@@ -3365,6 +3365,7 @@ function _scrollToBottomThenReveal(scrollEl,fadeEl,dir){
 function _enterPanel(scrollEl,fadeEl,dir){
   fadeEl.classList.remove("panel-in","panel-fade");
   fadeEl.classList.add("panel-pre");
+  fadeEl.style.setProperty("--bx",dir>0?"44px":"-44px"); // la "caja" entra desde el lado hacia donde te mueves
   requestAnimationFrame(()=>{
     scrollEl.scrollTop=scrollEl.scrollHeight;
     // El panel se "despega" de la pestaña tocada: su centro, justo en el borde de abajo de la pestaña
@@ -3392,7 +3393,7 @@ function _stretchIndicator(ind,from,to){
 }
 function switchTab(t){
   const changed=(_tabPrev!==t); _tabPrev=t;
-  _freezeFx(640);
+  _freezeFx(640,true); // soft: el fondo animado NO se pausa al cambiar de pestaña
   document.getElementById("tFeed").classList.toggle("active",t==="feed");
   document.getElementById("tMio").classList.toggle("active",t==="mio");
   const ind=document.getElementById("tabIndicator");
@@ -3910,7 +3911,7 @@ function _rvMarkGen(){ try{ localStorage.setItem("sg_rv_gen","1"); sessionStorag
 (function(){
   const b=document.body,hide=document.getElementById("hdrHide"),show=document.getElementById("hdrToggle"),hdr=document.querySelector(".header");
   if(!hide||!show||!hdr) return;
-  const measure=()=>hdr.style.setProperty("--hdr-h",hdr.offsetHeight+"px");
+  const measure=()=>{ const h=hdr.offsetHeight; if(h) hdr.style.setProperty("--hdr-h",h+"px"); }; // con la barra oculta (display:none) mide 0: se conserva la última altura real
   measure(); try{ new ResizeObserver(measure).observe(hdr); }catch(e){ addEventListener("resize",measure); }
   let hidden=false; try{ hidden=localStorage.getItem("sg_hdr_hidden")==="1"; }catch(e){}
   if(hidden){ b.classList.add("hdr-nt","hdr-hidden","hdr-gone"); setTimeout(()=>b.classList.remove("hdr-nt"),120); }
@@ -3919,7 +3920,7 @@ function _rvMarkGen(){ try{ localStorage.setItem("sg_rv_gen","1"); sessionStorag
     try{ localStorage.setItem("sg_hdr_hidden",doHide?"1":"0"); }catch(e){}
     _freezeFx(460); clearTimeout(t);
     if(doHide){ measure(); b.classList.add("hdr-hidden"); t=setTimeout(()=>b.classList.add("hdr-gone"),430); }
-    else{ b.classList.remove("hdr-gone"); requestAnimationFrame(()=>b.classList.remove("hdr-hidden")); }
+    else{ b.classList.remove("hdr-gone"); void hdr.offsetHeight; requestAnimationFrame(()=>b.classList.remove("hdr-hidden")); }
   };
   hide.addEventListener("click",()=>go(true));
   show.addEventListener("click",()=>go(false));

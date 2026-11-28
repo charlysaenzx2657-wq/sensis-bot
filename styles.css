@@ -801,13 +801,13 @@ body #myInputArea{width:min(340px,90%);margin:0 auto 12px;padding:7px 8px;gap:8p
 body #myInputArea #msgInput{padding:11px 14px;font-size:14px;}
 body #myInputArea #sendBtn,body #myInputArea #huAddBtn{width:42px;height:42px;font-size:17px;}
 /* Tabla de la sensi: cada cuadro con su propio color (--cc) e ícono dibujado con código */
-.stbl-cell{background:linear-gradient(145deg,rgba(var(--cc-rgb,255,255,255),.26),rgba(var(--cc-rgb,255,255,255),.07));border:1px solid rgba(var(--cc-rgb,255,255,255),.5);box-shadow:inset 1px 1px 0 rgba(255,255,255,.2),0 6px 16px -8px rgba(var(--cc-rgb,0,0,0),.6);transition:border-color .5s ease;}
-.stbl-cell.main{background:linear-gradient(145deg,rgba(var(--cc-rgb,255,255,255),.34),rgba(var(--cc-rgb,255,255,255),.10));border-color:rgba(var(--cc-rgb,255,255,255),.6);}
+.stbl-cell{background:linear-gradient(145deg,rgba(var(--cc-rgb,255,255,255),.14),rgba(var(--cc-rgb,255,255,255),.04));border:1px solid rgba(var(--cc-rgb,255,255,255),.32);box-shadow:inset 1px 1px 0 rgba(255,255,255,.14),0 6px 16px -8px rgba(var(--cc-rgb,0,0,0),.3);transition:border-color .5s ease;}
+.stbl-cell.main{background:linear-gradient(145deg,rgba(var(--cc-rgb,255,255,255),.20),rgba(var(--cc-rgb,255,255,255),.05));border-color:rgba(var(--cc-rgb,255,255,255),.38);}
 .stbl-lab{display:flex;align-items:center;justify-content:center;gap:7px;color:rgba(235,245,255,.82);}
 .stbl-ico{display:inline-grid;place-items:center;width:22px;height:22px;color:var(--cc,#fff);transition:color .5s ease;}
 .stbl-ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
-.stbl-val{color:var(--cc,#fff);text-shadow:0 0 14px rgba(var(--cc-rgb,255,255,255),.45);transition:color .5s ease;}
-.stbl-cell.main .stbl-val{color:var(--cc,#fff);}
+.stbl-val{color:#fff;text-shadow:none;}
+.stbl-cell.main .stbl-val{color:#fff;}
 /* Medidor de General, barras y animación de la sensi */
 .stbl-gw{position:relative;width:210px;max-width:100%;margin:4px auto 0;}
 .stbl-gw svg{display:block;width:100%;}

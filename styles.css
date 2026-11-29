@@ -1090,8 +1090,8 @@ body.nav-dragging #bottomNav{z-index:300;box-shadow:0 0 0 2px var(--ac),0 10px 2
 body.nav-dragging #bottomNav.drop{background:rgba(var(--ac-rgb),.28);}
 
 /* Aviso propio de la barra (sin blur, sin animación; apagado mientras no se usa) */
-#navConfirm{display:none;position:fixed;inset:0;z-index:310;align-items:center;justify-content:center;padding:20px;background:transparent;}
-#navConfirm.show{display:flex;} /* sin fondo oscuro translúcido a pantalla completa: mezclarlo sobre el fondo animado causaba glitch */
+#navConfirm{display:none;position:fixed;inset:0;z-index:310;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6);}
+#navConfirm.show{display:flex;}
 #navConfirm .nc-box{width:100%;max-width:340px;background:#071225;border:1px solid rgba(var(--ac-rgb),.4);border-radius:20px;padding:20px 18px 16px;color:#e6f1ff;text-align:center;}
 #navConfirm p{margin:0 0 16px;font-size:14px;line-height:1.5;white-space:pre-line;}
 #navConfirm .nc-btns{display:flex;gap:10px;}
@@ -1109,8 +1109,3 @@ body.nav-dragging #bottomNav.drop{background:rgba(var(--ac-rgb),.28);}
 body.ov-open #chatScreen{content-visibility:hidden;}
 body.ov-open .header,body.ov-open .tabs,body.ov-open #streakFloat,body.ov-open .hdr-strip{visibility:hidden;}
 body.ov-open:not(:has(#menuModal.show)) #bottomNav,body.ov-open:not(:has(#menuModal.show)) #navCfgSheet{display:none;}
-
-/* Durante el tutorial: la barra inferior se apaga y las reglas de "ventana abierta" no tocan lo de atrás (el foco del tutorial se mueve por toda la interfaz; si no, se mezclaban dos repintados y salía glitch) */
-body.tut-on #bottomNav,body.tut-on #navCfgSheet,body.tut-on #navConfirm{display:none!important;}
-body.tut-on.ov-open #chatScreen{content-visibility:visible;}
-body.tut-on.ov-open .header,body.tut-on.ov-open .tabs,body.tut-on.ov-open #streakFloat,body.tut-on.ov-open .hdr-strip{visibility:visible;}

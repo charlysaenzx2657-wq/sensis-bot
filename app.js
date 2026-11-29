@@ -6002,6 +6002,15 @@ const _NAV_SHORT={inboxBtn:"BANDEJA",codesBtn:"CÓDIGOS",freeProductsBtn:"GRATIS
 const _NAV_SKIP={famousBtn:"PROS",cfgBtn:"CONFIGURACIÓN",infoBtn:"INFO"};
 function _navCustomGet(){ try{ const a=JSON.parse(localStorage.getItem(_NAV_CUSTOM_KEY)||"[]"); return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"&&_NAV_SHORT[x.id]).slice(0,_NAV_MAX_CUSTOM):[]; }catch(e){ return []; } }
 function _navCustomSet(a){ try{ localStorage.setItem(_NAV_CUSTOM_KEY,JSON.stringify(a)); }catch(e){} }
+// Aviso propio (en lugar de confirm()): sin bloquear la página ni forzar un repintado completo al cerrarse (eso causaba el glitch). Apagado (display:none) mientras no se usa.
+function _navConfirm(msg,onYes){
+  let d=document.getElementById("navConfirm");
+  if(!d){ d=document.createElement("div"); d.id="navConfirm"; d.innerHTML='<div class="nc-box"><p></p><div class="nc-btns"><button type="button" class="nc-no">Cancelar</button><button type="button" class="nc-yes">Aceptar</button></div></div>'; document.body.appendChild(d); d.addEventListener("click",e=>{ if(e.target===d) d.classList.remove("show"); }); }
+  d.querySelector("p").textContent=msg;
+  d.querySelector(".nc-no").onclick=()=>d.classList.remove("show");
+  d.querySelector(".nc-yes").onclick=()=>{ d.classList.remove("show"); onYes(); };
+  d.classList.add("show");
+}
 function _navSheet(open){
   const sh=document.getElementById("navCfgSheet"); if(!sh) return;
   sh.classList.toggle("show",!!open);
@@ -6012,7 +6021,7 @@ function _navGo(id){
   _navSheet(id==="cfg"?!document.getElementById("navCfgSheet").classList.contains("show"):false);
   if(id==="home"){ switchTab("mio"); const m=document.getElementById("myPanel"); if(m) m.scrollTo({top:0,behavior:"smooth"}); const f=document.getElementById("genForm"); if(f&&document.body.classList.contains("ui-gen")) f.scrollIntoView({behavior:"smooth",block:"start"}); _navSync(); }
   else if(id==="pros"){ const b=document.getElementById("famousBtn"); if(b) b.click(); }
-  else if(id==="guias"){ if(confirm("📘 Se abrirá el tutorial de bienvenida.\n\n¿Quieres verlo ahora?")&&typeof showTutorial==="function") showTutorial(); } // solo avisa y pregunta antes de abrirlo
+  else if(id==="guias"){ _navConfirm("📘 Se abrirá el tutorial de bienvenida.\n\n¿Quieres verlo ahora?",()=>{ if(typeof showTutorial==="function") showTutorial(); }); } // solo avisa y pregunta antes de abrirlo
   else if(id==="info"){ const b=document.getElementById("infoBtn"); if(b) b.click(); }
 }
 function _navRender(){
@@ -6027,7 +6036,7 @@ function _navRender(){
   custom.forEach(c=>{
     const b=mk("bn-i bn-x",c.t||_NAV_SHORT[c.id],'<i class="bn-e"></i>',c.t||_NAV_SHORT[c.id]); b.firstChild.textContent=c.e||"📌"; b.dataset.nav="x:"+c.id; b.title="Mantén pulsado (o clic derecho) para quitarlo";
     b.addEventListener("click",e=>{ e.stopPropagation(); _navSheet(false); const t=document.getElementById(c.id); if(t) t.click(); });
-    b.addEventListener("contextmenu",e=>{ e.preventDefault(); e.stopPropagation(); if(confirm("¿Quitar «"+(c.t||_NAV_SHORT[c.id])+"» de la barra?")){ _navCustomSet(_navCustomGet().filter(x=>x.id!==c.id)); _navRender(); } });
+    b.addEventListener("contextmenu",e=>{ e.preventDefault(); e.stopPropagation(); _navConfirm("¿Quitar «"+(c.t||_NAV_SHORT[c.id])+"» de la barra?",()=>{ _navCustomSet(_navCustomGet().filter(x=>x.id!==c.id)); _navRender(); }); });
     nav.appendChild(b);
   });
   _navSync();

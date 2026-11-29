@@ -108,7 +108,7 @@ canvas#fx{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-e
    Borde con luz arriba-izquierda y sombra abajo-derecha, brillo interior y sombra con el color del acento.
    Blur SOLO en barras, ventanas y botones principales; tarjetas y burbujas llevan el mismo look sin blur propio. */
 body.glass{
-  --gl-blur:14px;
+  --gl-blur:10px;
   --gl-hi:linear-gradient(155deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.10) 35%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.18) 100%);
   --gl-spec:radial-gradient(130% 90% at 8% -8%,rgba(255,255,255,.46),rgba(255,255,255,0) 52%);
   --gl-edge:inset 0 1.5px 0 rgba(255,255,255,.66),inset 1px 0 0 rgba(255,255,255,.28),inset 0 -1.5px 0 rgba(255,255,255,.22),inset -1px 0 0 rgba(255,255,255,.12),inset 0 0 18px rgba(255,255,255,.07);
@@ -1061,7 +1061,7 @@ html.consent-lock,html.consent-lock body{overflow:hidden!important;}
 #consentOv .consent-yes{background:linear-gradient(135deg,var(--ac,#38bdf8),rgba(var(--ac-rgb,56,189,248),.65));color:#04101f;border-color:transparent;}
 
 /* ── Barra de navegación inferior (opcional) ── */
-#bottomNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:520px;height:64px;z-index:140;display:none;align-items:stretch;gap:2px;padding:4px 6px;border-radius:24px;box-sizing:border-box;background:rgba(8,14,26,.94);border:1px solid rgba(var(--ac-rgb),.35);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);}
+#bottomNav{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:520px;height:64px;z-index:140;display:none;align-items:stretch;gap:2px;padding:4px 6px;border-radius:24px;box-sizing:border-box;background:rgba(8,14,26,.94);border:1px solid rgba(var(--ac-rgb),.35);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);}
 body.in-app.has-nav #bottomNav{display:flex;}
 body.has-nav #chatScreen{box-sizing:border-box;padding-bottom:calc(64px + 16px + env(safe-area-inset-bottom,0px));}
 #bottomNav .bn-i{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;border-radius:18px;color:rgba(214,226,246,.62);font-weight:800;font-size:9.5px;line-height:1;font-family:inherit;letter-spacing:.2px;cursor:pointer;padding:0 2px;-webkit-tap-highlight-color:transparent;}
@@ -1072,8 +1072,8 @@ body.has-nav #chatScreen{box-sizing:border-box;padding-bottom:calc(64px + 16px +
 /* vidrio: mismas capas que las demás barras (grano · reflejo · luz · tinte), SIN backdrop-filter (causaba glitch al cambiar de color); sigue el interruptor de Glassmorphism */
 body.glass #bottomNav{background:var(--gl-spec),var(--gl-hi),linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),linear-gradient(rgba(6,10,22,.26),rgba(6,10,22,.26)),rgba(var(--ac-rgb),.18);background-size:auto;border:1px solid rgba(255,255,255,.28);box-shadow:var(--gl-edge),0 10px 26px -12px rgba(0,0,0,.55),var(--gl-glow);contain:paint;}
 /* Configuración desplegable sobre la barra */
-#navCfgSheet{position:fixed;left:50%;bottom:calc(8px + 64px + 10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:520px;z-index:141;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;border-radius:24px;box-sizing:border-box;background:rgba(8,14,26,.96);border:1px solid rgba(var(--ac-rgb),.35);box-shadow:0 14px 34px -12px rgba(0,0,0,.7);opacity:0;pointer-events:none;transform:translate(-50%,16px) scale(.96);transform-origin:50% 100%;transition:opacity .22s ease,transform .28s cubic-bezier(.3,1.35,.5,1);}
-#navCfgSheet.show{opacity:1;pointer-events:auto;transform:translate(-50%,0) scale(1);}
+#navCfgSheet{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(8px + 64px + 10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:520px;z-index:141;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;border-radius:24px;box-sizing:border-box;background:rgba(8,14,26,.96);border:1px solid rgba(var(--ac-rgb),.35);box-shadow:0 14px 34px -12px rgba(0,0,0,.7);display:none;}
+#navCfgSheet.show{display:grid;}
 body:not(.has-nav) #navCfgSheet,body:not(.in-app) #navCfgSheet{display:none;}
 body.glass #navCfgSheet{background:var(--gl-spec),var(--gl-hi),linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),linear-gradient(rgba(6,10,22,.3),rgba(6,10,22,.3)),rgba(var(--ac-rgb),.18);background-size:auto;border:1px solid rgba(255,255,255,.28);box-shadow:var(--gl-edge),0 14px 34px -12px rgba(0,0,0,.6),var(--gl-glow);}
 #navCfgSheet .bn-c{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px;border-radius:16px;border:1px solid rgba(var(--ac-rgb),.22);background:rgba(var(--ac-rgb),.08);color:#e6f1ff;font-weight:700;font-size:11px;line-height:1.1;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -1088,3 +1088,24 @@ body.glass #navCfgSheet{background:var(--gl-spec),var(--gl-hi),linear-gradient(r
 #bottomNav .bn-e{font-style:normal;font-size:21px;line-height:24px;height:24px;}
 body.nav-dragging #bottomNav{z-index:300;box-shadow:0 0 0 2px var(--ac),0 10px 26px -12px rgba(0,0,0,.6);}
 body.nav-dragging #bottomNav.drop{background:rgba(var(--ac-rgb),.28);}
+
+/* Aviso propio de la barra (sin blur, sin animación; apagado mientras no se usa) */
+#navConfirm{display:none;position:fixed;inset:0;z-index:310;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6);}
+#navConfirm.show{display:flex;}
+#navConfirm .nc-box{width:100%;max-width:340px;background:#071225;border:1px solid rgba(var(--ac-rgb),.4);border-radius:20px;padding:20px 18px 16px;color:#e6f1ff;text-align:center;}
+#navConfirm p{margin:0 0 16px;font-size:14px;line-height:1.5;white-space:pre-line;}
+#navConfirm .nc-btns{display:flex;gap:10px;}
+#navConfirm button{flex:1;padding:12px 8px;border-radius:14px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;border:1px solid rgba(var(--ac-rgb),.4);background:transparent;color:rgba(220,236,255,.85);}
+#navConfirm .nc-yes{background:var(--ac);color:#04101f;border-color:transparent;}
+
+/* ── RENDIMIENTO: lo que no se usa se APAGA y al usarlo se enciende con su blur/vidrio y su color ── */
+/* Ventanas, menús y submenús cerrados: fuera del todo (sin capas, sin blur, sin repintar con los cambios de color). Al abrirse entran con una animación corta. */
+.overlay:not(.show){display:none!important;}
+@keyframes ovIn{from{opacity:0;}to{opacity:1;}}
+@keyframes mboxIn{from{opacity:0;transform:translateY(34px) scale(.97);}to{opacity:1;transform:none;}}
+.overlay.show{animation:ovIn .28s ease-out both;}
+.overlay.show .mbox{animation:mboxIn .45s cubic-bezier(.16,1,.3,1) both;}
+/* Con una ventana abierta, lo de atrás (chat/EN VIVO, barras, racha, barra inferior) no se dibuja ni se procesa; al cerrarla vuelve tal cual (scroll incluido) */
+body.ov-open #chatScreen{content-visibility:hidden;}
+body.ov-open .header,body.ov-open .tabs,body.ov-open #streakFloat,body.ov-open .hdr-strip{visibility:hidden;}
+body.ov-open:not(:has(#menuModal.show)) #bottomNav,body.ov-open:not(:has(#menuModal.show)) #navCfgSheet{display:none;}

@@ -366,6 +366,9 @@ function getToday(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth(
 // Calcula la racha de días consecutivos entrando a la app. Si ya entró hoy,
 // no cambia nada (evita sumar de más si recarga la página varias veces el
 // mismo día). Si entró AYER, suma 1. Si se saltó un día o más, se reinicia en 1.
+function _dayNum(s){ if(!s) return 0; const p=String(s).split("-").map(Number); return p.length===3?new Date(p[0],p[1]-1,p[2]).getTime():0; }
+// Entre varias copias de los datos de racha (doc del nombre, otros docs del mismo UID, copia local) se queda con la que dé la racha más alta hoy (así un documento nuevo con racha 1 no tapa a la racha real).
+function _bestStreakSrc(list){ let best=null,bs=-1; list.forEach(x=>{ if(!x||!x.lastLoginDay) return; const r=_computeStreak(x).streak; if(r>bs||(r===bs&&_dayNum(x.lastLoginDay)>_dayNum(best.lastLoginDay))){ best=x; bs=r; } }); return best; }
 function _computeStreak(prevData){
   const today=getToday();
   const lastDay=prevData&&prevData.lastLoginDay;
@@ -3380,7 +3383,7 @@ function _enterPanel(scrollEl,fadeEl,dir){
     });
   });
 }
-let _tabPrev="mio", _tabLeaveDone=null;
+let _tabPrev="mio";
 // El indicador se estira como una liga al viajar de una pestaña a otra.
 function _stretchIndicator(ind,from,to){
   try{
@@ -3401,38 +3404,10 @@ function switchTab(t){
     ind.style.transform=(t==="feed")?"translateX(0%)":"translateX(100%)";
     if(changed) _stretchIndicator(ind,t==="feed"?100:0,t==="feed"?0:100);
   }
-  // La pantalla que sale se queda un momento (en posición absoluta) y se aleja mientras entra la nueva: se ve que abandonas una y entras a la otra
-  const _chat=document.getElementById("chatScreen");
-  if(_tabLeaveDone) _tabLeaveDone();
-  const _lv=[];
-  if(changed&&_chat&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
-    const cr=_chat.getBoundingClientRect();
-    (t==="feed"?["myPanel"]:["feedToolbar","feedPanel","feedInputArea"]).forEach(id=>{
-      const e=document.getElementById(id); if(!e) return;
-      const cs=getComputedStyle(e); if(cs.display==="none") return;
-      const r=e.getBoundingClientRect();
-      _lv.push({e,css:e.style.cssText,d:cs.display,l:r.left-cr.left-_chat.clientLeft,tp:r.top-cr.top-_chat.clientTop,w:r.width,h:r.height});
-    });
-  }
   document.getElementById("feedToolbar").style.display=(t==="feed")?"":"none";
   document.getElementById("feedPanel").style.display=t==="feed"?"flex":"none";
   document.getElementById("feedInputArea").style.display=t==="feed"?"flex":"none";
   document.getElementById("myPanel").style.display=t==="mio"?"flex":"none";
-  if(_lv.length){
-    // Libro: MI CHAT es la hoja con la bisagra en el borde derecho; EN VIVO es la página de abajo.
-    // Al ir a EN VIVO la hoja de MI CHAT se levanta y se voltea; al ir a MI CHAT la hoja regresa y cae encima de EN VIVO.
-    const toMio=(t==="mio"), mp=document.getElementById("myPanel");
-    _chat.classList.add("tab-anim",toMio?"tab-back":"tab-fwd");
-    _chat.style.setProperty("--pp",Math.round(Math.max(1400,_chat.clientWidth*1.8))+"px"); // la perspectiva crece con el ancho: en pantallas grandes la hoja no se deforma de más
-    _lv.forEach(o=>{ const e=o.e; e.style.display=o.d; e.style.cssText+=";position:absolute;left:"+o.l+"px;top:"+o.tp+"px;width:"+o.w+"px;height:"+o.h+"px;margin:0;box-sizing:border-box;z-index:"+(toMio?0:2)+";pointer-events:none;";
-      e.classList.remove("panel-in","panel-pre"); // si venía de una entrada reciente, que no se pise con la animación de salida
-      if(toMio){ e.classList.add("panel-under"); }
-      else { e.style.transformOrigin="50% 50%"; e.style.setProperty("--pr","90deg"); e.classList.add("panel-out"); } });
-    if(toMio&&mp){ mp.style.transformOrigin="50% 50%"; mp.classList.add("page-back"); }
-    let tm=null;
-    const done=()=>{ clearTimeout(tm); _lv.forEach(o=>{ o.e.classList.remove("panel-out","panel-under"); o.e.style.cssText=o.css; o.e.style.display="none"; }); const m=document.getElementById("myPanel"); if(m){ m.classList.remove("page-back"); m.style.transformOrigin=""; } _chat.classList.remove("tab-anim","tab-back","tab-fwd"); _chat.style.removeProperty("--pp"); if(_tabLeaveDone===done) _tabLeaveDone=null; };
-    tm=setTimeout(done,760); _tabLeaveDone=done;
-  }
   if(t==="feed"){ const fp=document.getElementById("feedPanel"); _enterPanel(fp,fp,-1); }
   if(t==="mio"){ _enterPanel(document.getElementById("myMsgs"),document.getElementById("myPanel"),1); }
 }
@@ -4978,7 +4953,13 @@ async function entrar(googleUID=null){
 
   // Registrar/actualizar usuario con UID
   const _prevUD=uSnapForMeet&&uSnapForMeet.exists()?uSnapForMeet.data():null;
-  const {streak:_myStreak,lastLoginDay:_todayKey}=_computeStreak(_prevUD);
+  // La racha pertenece a la CUENTA (uid), no solo al nombre: si al volver a iniciar sesión el documento del nombre es nuevo, está incompleto o no es el último,
+  // se toma la racha más reciente del mismo uid (otros documentos) o la copia guardada en este dispositivo, en vez de reiniciarla a 1.
+  const _streakIdent=googleUID||authUID, _streakCands=[_prevUD];
+  try{ _streakCands.push(JSON.parse(localStorage.getItem("sg_streak:"+_streakIdent)||"null")); }catch(e){}
+  try{ for(const id of new Set([googleUID,authUID].filter(Boolean))){ const qs=await getDocs(query(collection(db,_C.u()),where("uid","==",id))); qs.forEach(d=>_streakCands.push(d.data())); } }catch(e){ /* sin permiso o sin red: se usan las otras fuentes */ }
+  const {streak:_myStreak,lastLoginDay:_todayKey}=_computeStreak(_bestStreakSrc(_streakCands)||_prevUD);
+  try{ localStorage.setItem("sg_streak:"+_streakIdent,JSON.stringify({streak:_myStreak,lastLoginDay:_todayKey})); }catch(e){}
   window._myStreak=_myStreak; window._streakDay=_todayKey;
   const _sf=document.getElementById("streakFloat");
   if(_sf){ _sf.style.display=_myStreak>0?"flex":"none"; document.getElementById("streakFloatNum").textContent=_myStreak; if(window._streakFit) setTimeout(window._streakFit,0); }

@@ -3396,6 +3396,7 @@ function _stretchIndicator(ind,from,to){
 }
 function switchTab(t){
   const changed=(_tabPrev!==t); _tabPrev=t;
+  if(typeof _navSync==="function") _navSync(); // resalta INICIO solo cuando estás en MI CHAT / Generador
   _freezeFx(640,true); // soft: el fondo animado NO se pausa al cambiar de pestaña
   document.getElementById("tFeed").classList.toggle("active",t==="feed");
   document.getElementById("tMio").classList.toggle("active",t==="mio");
@@ -5982,6 +5983,63 @@ const _FAMOSOS=["Donato","Krek Gamer","Elis","Nobru","Cerol","Bak","Ruok FF","To
   _LANGS_NAMES.forEach(([c,n])=>{ const o=document.createElement("option"); o.value=c; o.textContent=n; s.appendChild(o); }); // los nombres van en su propio idioma
   s.value=cur;
   s.addEventListener("change",()=>{ try{ if(s.value) localStorage.setItem("sg_lang",s.value); else localStorage.removeItem("sg_lang"); }catch(e){} location.reload(); });
+})();
+
+// ── BARRA DE NAVEGACIÓN INFERIOR (opcional: se activa/desactiva en Ajustes → Interfaz) ──
+// Inicio · Pros · Configuración (se despliega) · Guías · Info. Usa el mismo vidrio que el resto de barras y sigue el interruptor de Glassmorphism.
+const _NAV_KEY="sg_navbar";
+const _NAV_ITEMS=[
+  {id:"home",t:"INICIO",svg:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>'},
+  {id:"pros",t:"PROS",svg:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'},
+  {id:"cfg",t:"CONFIGURACIÓN",wide:1,svg:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'},
+  {id:"guias",t:"GUÍAS",svg:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'},
+  {id:"info",t:"INFO",svg:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'}
+];
+const _NAV_CFG=[["cfgSecAccount","👤","Cuenta"],["cfgSecCreators","🎬","Creadores"],["cfgSecSession","🚪","Sesión"],["cfgSecFondo","🖼️","Fondo"],["cfgSecPersona","🎭","Temas"],["cfgSecColor","🎯","Color"],["cfgSecEffects","✨","Efectos"],["cfgSecInterfaz","🧩","Interfaz"]];
+function _navSheet(open){
+  const sh=document.getElementById("navCfgSheet"); if(!sh) return;
+  sh.classList.toggle("show",!!open);
+  const b=document.querySelector('#bottomNav [data-nav="cfg"]'); if(b){ b.classList.toggle("on",!!open); b.setAttribute("aria-expanded",open?"true":"false"); }
+}
+function _navSync(){ const h=document.querySelector('#bottomNav [data-nav="home"]'); if(h) h.classList.toggle("on",_tabPrev==="mio"); }
+function _navGo(id){
+  _navSheet(id==="cfg"?!document.getElementById("navCfgSheet").classList.contains("show"):false);
+  if(id==="home"){ switchTab("mio"); const m=document.getElementById("myPanel"); if(m) m.scrollTo({top:0,behavior:"smooth"}); const f=document.getElementById("genForm"); if(f&&document.body.classList.contains("ui-gen")) f.scrollIntoView({behavior:"smooth",block:"start"}); _navSync(); }
+  else if(id==="pros"){ const b=document.getElementById("famousBtn"); if(b) b.click(); }
+  else if(id==="guias"){ if(typeof showTutorial==="function") showTutorial(); }
+  else if(id==="info"){ const b=document.getElementById("infoBtn"); if(b) b.click(); }
+}
+function _navBuild(){
+  if(document.getElementById("bottomNav")) return;
+  const nav=document.createElement("nav"); nav.id="bottomNav"; nav.setAttribute("aria-label","Navegación");
+  _NAV_ITEMS.forEach(it=>{
+    const b=document.createElement("button"); b.type="button"; b.className="bn-i"+(it.wide?" wide":""); b.dataset.nav=it.id; b.setAttribute("aria-label",it.t);
+    b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+it.svg+'</svg><span>'+it.t+'</span>';
+    b.addEventListener("click",e=>{ e.stopPropagation(); _navGo(it.id); });
+    nav.appendChild(b);
+  });
+  const sh=document.createElement("div"); sh.id="navCfgSheet"; sh.setAttribute("role","menu");
+  _NAV_CFG.forEach(([sec,ico,txt])=>{
+    const b=document.createElement("button"); b.type="button"; b.className="bn-c"; b.innerHTML='<i>'+ico+'</i><span>'+txt+'</span>';
+    b.addEventListener("click",e=>{ e.stopPropagation(); _navSheet(false); if(typeof openCfgSection==="function") openCfgSection(sec); });
+    sh.appendChild(b);
+  });
+  document.body.append(sh,nav);
+  document.addEventListener("click",e=>{ if(!e.target.closest("#navCfgSheet")&&!e.target.closest("#bottomNav")) _navSheet(false); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") _navSheet(false); });
+  ["tMio","tFeed"].forEach(id=>{ const t=document.getElementById(id); if(t) t.addEventListener("click",()=>setTimeout(_navSync,0)); });
+  _navSync();
+}
+function _navApply(on,save){
+  if(on) _navBuild(); else _navSheet(false);
+  document.body.classList.toggle("has-nav",!!on);
+  const t=document.getElementById("navBarToggle"); if(t) t.checked=!!on;
+  if(save){ try{ localStorage.setItem(_NAV_KEY,on?"1":"0"); }catch(e){} }
+}
+(function(){
+  const t=document.getElementById("navBarToggle"); if(t) t.addEventListener("change",e=>_navApply(e.target.checked,true));
+  let on=false; try{ on=localStorage.getItem(_NAV_KEY)==="1"; }catch(e){}
+  _navApply(on,false);
 })();
 
 // ── CONSENTIMIENTO: Términos y condiciones + Política de cookies ──

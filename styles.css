@@ -663,29 +663,21 @@ body:not(.in-app) .hsub{display:none;} /* contador de conectados y sensis: solo 
 /* Chat <-> feed: el panel se despega de la pestaña tocada (origen calculado por JS) */
 .panel-pre{opacity:0!important;}
 #feedPanel,#myPanel{animation:none!important;}
-@keyframes pageOut{0%{transform:rotateY(0deg);}18%{transform:rotateY(9deg) skewY(-.4deg);}55%{transform:rotateY(52deg) skewY(.8deg);}100%{transform:rotateY(var(--pr,100deg));}}
-@keyframes pageBack{0%{transform:rotateY(100deg);}45%{transform:rotateY(48deg) skewY(.8deg);}82%{transform:rotateY(-3deg) skewY(-.3deg);}100%{transform:rotateY(0deg);}}
-@keyframes pageShade{0%{opacity:0;}100%{opacity:1;}}
-@keyframes pageShadeOut{0%{opacity:1;}100%{opacity:0;}}
+@keyframes pageOut{0%{transform:rotateY(0deg);}100%{transform:rotateY(var(--pr,90deg));}}
+@keyframes pageBack{0%{transform:rotateY(90deg);}82%{transform:rotateY(-3deg);}100%{transform:rotateY(0deg);}}
+@keyframes pageShade{0%{opacity:0;}60%{opacity:1;}100%{opacity:1;}}
+@keyframes pageShadeOut{0%{opacity:1;}40%{opacity:1;}100%{opacity:0;}}
 @keyframes pageUnder{0%{transform:scale(1);}100%{transform:scale(.97);}}
-@keyframes castOut{0%{opacity:0;}20%{opacity:1;}100%{opacity:0;}}
-@keyframes castIn{0%{opacity:0;}100%{opacity:1;}}
-#chatScreen.tab-anim{position:relative;overflow:hidden;perspective:1400px;perspective-origin:50% 40%;}
-/* Cambio EN VIVO <-> MI CHAT como pasar la hoja de un libro. Sombra proyectada sobre la página de abajo: */
-#chatScreen.tab-anim::after{content:"";position:absolute;left:0;right:0;bottom:0;top:var(--pt,0);z-index:1;pointer-events:none;}
-#chatScreen.tab-fwd::after{background:linear-gradient(to right,rgba(0,0,0,.7),rgba(0,0,0,0) 70%);animation:castOut 1s ease-in-out both;}
-#chatScreen.tab-back::after{background:linear-gradient(to left,rgba(0,0,0,.6),rgba(0,0,0,.35));animation:castIn 1s ease-in both;}
-/* hoja que se voltea (opaca, con su sombra de página) */
-#myPanel.panel-out{animation:pageOut 1s cubic-bezier(.5,.05,.4,1) both!important;background:#060c18!important;backface-visibility:hidden;}
-#myPanel.panel-out::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.65),rgba(0,0,0,.1) 80%);animation:pageShade 1s ease-in both;}
-/* hoja que regresa y cae encima */
-#myPanel.page-back{position:relative;z-index:2;background:#060c18!important;backface-visibility:hidden;}
-#myPanel.panel-in.page-back{animation:pageBack 1s cubic-bezier(.3,.1,.3,1) both!important;}
-#myPanel.page-back::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.65),rgba(0,0,0,.1) 80%);animation:pageShadeOut 1s ease-out both;}
-/* página de abajo mientras la hoja cae */
-#feedToolbar.panel-under,#feedPanel.panel-under,#feedInputArea.panel-under{transform-origin:50% 50%;animation:pageUnder 1s ease-in both!important;}
+/* Cambio EN VIVO <-> MI CHAT: la hoja (MI CHAT) gira desde el CENTRO como una hoja de libro; el fondo animado se sigue viendo */
+#chatScreen.tab-anim{position:relative;overflow:hidden;perspective:var(--pp,1400px);perspective-origin:50% 50%;}
+#myPanel.panel-out{animation:pageOut .7s cubic-bezier(.5,.05,.4,1) both!important;backface-visibility:hidden;}
+#myPanel.panel-out::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.28),rgba(0,0,0,0) 80%);animation:pageShade .7s ease-in both;}
+#myPanel.page-back{position:relative;z-index:2;backface-visibility:hidden;}
+#myPanel.panel-in.page-back{animation:pageBack .7s cubic-bezier(.3,.1,.3,1) both!important;}
+#myPanel.page-back::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.28),rgba(0,0,0,0) 80%);animation:pageShadeOut .7s ease-out both;}
+#feedToolbar.panel-under,#feedPanel.panel-under,#feedInputArea.panel-under{transform-origin:50% 50%;animation:pageUnder .7s ease-in both!important;}
 @keyframes pageIn{from{transform:scale(.94);}to{transform:none;}}
-#feedPanel.panel-in,#myPanel.panel-in{transform-origin:50% 50%;animation:pageIn 1s cubic-bezier(.3,.1,.3,1) both!important;} /* la pantalla nueva queda debajo de la hoja y se asienta sin desvanecerse */ /* cambio EN VIVO <-> chat: la pantalla entra como una caja, como al cambiar de pantalla en el celular */
+#feedPanel.panel-in,#myPanel.panel-in{transform-origin:50% 50%;animation:pageIn .7s cubic-bezier(.3,.1,.3,1) both!important;} /* la pantalla nueva queda debajo de la hoja y se asienta sin desvanecerse */ /* cambio EN VIVO <-> chat: la pantalla entra como una caja, como al cambiar de pantalla en el celular */
 .overlay:not(.show) .mbox{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto;} /* menús/ventanas cerrados: sin blur ni capa de GPU; vuelven al abrir */
 /* Chat: cada burbuja nueva se despega de la barra de escribir */
 #myMsgs>*:not(.bub-sensi){--sx:.4;--sy:.12;animation:detach .75s var(--ease-spring) both;}
@@ -1064,3 +1056,18 @@ body.ui-gen #myMsgs .mw{animation:none;}
 .tut-dot{display:block;width:6px;height:6px;border-radius:4px;background:rgba(160,215,255,0.25);transition:width .2s,background .2s;}
 .tut-dot.on{width:16px;background:var(--ac);}
 #tutDim{transition:clip-path .26s cubic-bezier(0.65,0,0.35,1);}
+
+/* ── Consentimiento: Términos y cookies ── */
+html.consent-lock,html.consent-lock body{overflow:hidden!important;}
+#consentOv{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,14,.82);overflow-y:auto;}
+#consentOv .consent-box{width:100%;max-width:440px;margin:auto;background:linear-gradient(160deg,rgba(18,32,54,.97),rgba(8,14,26,.97));border:1px solid rgba(var(--ac-rgb,56,189,248),.45);border-radius:22px;padding:24px 22px 20px;box-shadow:0 18px 60px rgba(0,0,0,.6);color:#e6f1ff;text-align:center;}
+#consentOv .consent-ico{font-size:38px;line-height:1;margin-bottom:8px;}
+#consentOv h2{margin:0 0 10px;font-size:20px;color:var(--ac,#38bdf8);}
+#consentOv p{margin:0 0 14px;font-size:14px;line-height:1.55;color:rgba(220,236,255,.88);}
+#consentOv .consent-links{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+#consentOv .consent-links a{display:block;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--ac-rgb,56,189,248),.35);background:rgba(var(--ac-rgb,56,189,248),.08);color:var(--ac,#38bdf8);font-weight:700;font-size:13px;text-decoration:none;}
+#consentOv .consent-links a:active{background:rgba(var(--ac-rgb,56,189,248),.18);}
+#consentOv .consent-btns{display:flex;gap:10px;}
+#consentOv .consent-btns button{flex:1;padding:13px 10px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;border:1px solid rgba(var(--ac-rgb,56,189,248),.4);}
+#consentOv .consent-no{background:transparent;color:rgba(220,236,255,.8);}
+#consentOv .consent-yes{background:linear-gradient(135deg,var(--ac,#38bdf8),rgba(var(--ac-rgb,56,189,248),.65));color:#04101f;border-color:transparent;}

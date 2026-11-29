@@ -3423,15 +3423,15 @@ function switchTab(t){
     // Al ir a EN VIVO la hoja de MI CHAT se levanta y se voltea; al ir a MI CHAT la hoja regresa y cae encima de EN VIVO.
     const toMio=(t==="mio"), mp=document.getElementById("myPanel");
     _chat.classList.add("tab-anim",toMio?"tab-back":"tab-fwd");
-    _chat.style.setProperty("--pt",Math.min.apply(null,_lv.map(o=>o.tp))+"px");
+    _chat.style.setProperty("--pp",Math.round(Math.max(1400,_chat.clientWidth*1.8))+"px"); // la perspectiva crece con el ancho: en pantallas grandes la hoja no se deforma de más
     _lv.forEach(o=>{ const e=o.e; e.style.display=o.d; e.style.cssText+=";position:absolute;left:"+o.l+"px;top:"+o.tp+"px;width:"+o.w+"px;height:"+o.h+"px;margin:0;box-sizing:border-box;z-index:"+(toMio?0:2)+";pointer-events:none;";
       e.classList.remove("panel-in","panel-pre"); // si venía de una entrada reciente, que no se pise con la animación de salida
       if(toMio){ e.classList.add("panel-under"); }
-      else { e.style.transformOrigin=(_chat.clientWidth-o.l)+"px 50%"; e.style.setProperty("--pr","100deg"); e.classList.add("panel-out"); } });
-    if(toMio&&mp){ mp.style.transformOrigin="100% 50%"; mp.classList.add("page-back"); }
+      else { e.style.transformOrigin="50% 50%"; e.style.setProperty("--pr","90deg"); e.classList.add("panel-out"); } });
+    if(toMio&&mp){ mp.style.transformOrigin="50% 50%"; mp.classList.add("page-back"); }
     let tm=null;
-    const done=()=>{ clearTimeout(tm); _lv.forEach(o=>{ o.e.classList.remove("panel-out","panel-under"); o.e.style.cssText=o.css; o.e.style.display="none"; }); const m=document.getElementById("myPanel"); if(m){ m.classList.remove("page-back"); m.style.transformOrigin=""; } _chat.classList.remove("tab-anim","tab-back","tab-fwd"); if(_tabLeaveDone===done) _tabLeaveDone=null; };
-    tm=setTimeout(done,1000); _tabLeaveDone=done;
+    const done=()=>{ clearTimeout(tm); _lv.forEach(o=>{ o.e.classList.remove("panel-out","panel-under"); o.e.style.cssText=o.css; o.e.style.display="none"; }); const m=document.getElementById("myPanel"); if(m){ m.classList.remove("page-back"); m.style.transformOrigin=""; } _chat.classList.remove("tab-anim","tab-back","tab-fwd"); _chat.style.removeProperty("--pp"); if(_tabLeaveDone===done) _tabLeaveDone=null; };
+    tm=setTimeout(done,760); _tabLeaveDone=done;
   }
   if(t==="feed"){ const fp=document.getElementById("feedPanel"); _enterPanel(fp,fp,-1); }
   if(t==="mio"){ _enterPanel(document.getElementById("myMsgs"),document.getElementById("myPanel"),1); }
@@ -6002,3 +6002,31 @@ const _FAMOSOS=["Donato","Krek Gamer","Elis","Nobru","Cerol","Bak","Ruok FF","To
   s.value=cur;
   s.addEventListener("change",()=>{ try{ if(s.value) localStorage.setItem("sg_lang",s.value); else localStorage.removeItem("sg_lang"); }catch(e){} location.reload(); });
 })();
+
+// ── CONSENTIMIENTO: Términos y condiciones + Política de cookies ──
+// Se muestra a TODOS (cuentas nuevas y ya creadas) hasta que aceptan en ese dispositivo. Si subes la versión (_CONSENT_VER) se vuelve a preguntar a todos.
+const _CONSENT_KEY="sg_consent", _CONSENT_VER=1;
+function _consentOk(){ try{ const c=JSON.parse(localStorage.getItem(_CONSENT_KEY)||"null"); return !!(c&&c.v===_CONSENT_VER&&c.a===1); }catch(e){ return false; } }
+function _showConsent(){
+  if(document.getElementById("consentOv")) return;
+  const ov=document.createElement("div"); ov.id="consentOv"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-labelledby","consentTt");
+  const ask=()=>{
+    ov.innerHTML='<div class="consent-box"><div class="consent-ico">🍪</div><h2 id="consentTt">Antes de continuar</h2>'
+      +'<p>Para usar <b>SENSIS BOT</b> necesitas aceptar los <b>Términos y condiciones</b> y la <b>Política de cookies</b>. Solo guardamos lo necesario para que funcione (tu sesión, tu apodo y tus preferencias); no usamos cookies de publicidad.</p>'
+      +'<div class="consent-links"><a href="terminos.html" target="_blank" rel="noopener">📄 Ver términos y condiciones</a><a href="cookies.html" target="_blank" rel="noopener">🍪 Ver política de cookies</a></div>'
+      +'<div class="consent-btns"><button type="button" id="consentNo" class="consent-no">Rechazar</button><button type="button" id="consentYes" class="consent-yes">Aceptar y continuar</button></div></div>';
+    ov.querySelector("#consentYes").onclick=()=>{ try{ localStorage.setItem(_CONSENT_KEY,JSON.stringify({v:_CONSENT_VER,a:1,t:Date.now()})); }catch(e){} ov.remove(); document.documentElement.classList.remove("consent-lock"); };
+    ov.querySelector("#consentNo").onclick=rejected;
+  };
+  const rejected=()=>{
+    ov.innerHTML='<div class="consent-box"><div class="consent-ico">⛔</div><h2 id="consentTt">No puedes continuar</h2>'
+      +'<p>Sin aceptar los Términos y condiciones y la Política de cookies no podemos darte acceso a SENSIS BOT. Si cambias de opinión, puedes volver y aceptar.</p>'
+      +'<div class="consent-links"><a href="terminos.html" target="_blank" rel="noopener">📄 Ver términos y condiciones</a><a href="cookies.html" target="_blank" rel="noopener">🍪 Ver política de cookies</a></div>'
+      +'<div class="consent-btns"><button type="button" id="consentBack" class="consent-yes">Volver</button></div></div>';
+    ov.querySelector("#consentBack").onclick=ask;
+  };
+  ask(); document.documentElement.classList.add("consent-lock"); document.body.appendChild(ov);
+  ov.querySelector("button.consent-yes").focus();
+}
+window.abrirConsentimiento=_showConsent; // por si luego pones un enlace "Cookies y términos" en el pie
+if(!_consentOk()) _showConsent();

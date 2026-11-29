@@ -1064,18 +1064,27 @@ html.consent-lock,html.consent-lock body{overflow:hidden!important;}
 #bottomNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:520px;height:64px;z-index:140;display:none;align-items:stretch;gap:2px;padding:4px 6px;border-radius:24px;box-sizing:border-box;background:rgba(8,14,26,.94);border:1px solid rgba(var(--ac-rgb),.35);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);}
 body.in-app.has-nav #bottomNav{display:flex;}
 body.has-nav #chatScreen{box-sizing:border-box;padding-bottom:calc(64px + 16px + env(safe-area-inset-bottom,0px));}
-#bottomNav .bn-i{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;border-radius:18px;color:rgba(214,226,246,.62);font-weight:800;font-size:9.5px;line-height:1;font-family:inherit;letter-spacing:.2px;cursor:pointer;padding:0 2px;-webkit-tap-highlight-color:transparent;transition:color .2s,background .2s;}
+#bottomNav .bn-i{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;border-radius:18px;color:rgba(214,226,246,.62);font-weight:800;font-size:9.5px;line-height:1;font-family:inherit;letter-spacing:.2px;cursor:pointer;padding:0 2px;-webkit-tap-highlight-color:transparent;}
 #bottomNav .bn-i.wide{flex:1.5 1 0;}
 #bottomNav .bn-i span{white-space:nowrap;}
 #bottomNav .bn-i.on{color:var(--ac);background:rgba(var(--ac-rgb),.12);}
 #bottomNav .bn-i:active{background:rgba(var(--ac-rgb),.2);}
-/* vidrio esmerilado: mismas capas que las demás barras (grano · reflejo · luz · tinte) + un poco de blur; sigue el interruptor de Glassmorphism y el blur general */
-body.glass #bottomNav{background:var(--gl-spec),var(--gl-hi),linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),linear-gradient(rgba(6,10,22,.26),rgba(6,10,22,.26)),rgba(var(--ac-rgb),.18);background-size:auto;border:1px solid rgba(255,255,255,.28);box-shadow:var(--gl-edge),0 10px 26px -12px rgba(0,0,0,.55),var(--gl-glow);backdrop-filter:blur(calc(var(--gl-blur)*.7)) saturate(1.5);-webkit-backdrop-filter:blur(calc(var(--gl-blur)*.7)) saturate(1.5);}
+/* vidrio: mismas capas que las demás barras (grano · reflejo · luz · tinte), SIN backdrop-filter (causaba glitch al cambiar de color); sigue el interruptor de Glassmorphism */
+body.glass #bottomNav{background:var(--gl-spec),var(--gl-hi),linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),linear-gradient(rgba(6,10,22,.26),rgba(6,10,22,.26)),rgba(var(--ac-rgb),.18);background-size:auto;border:1px solid rgba(255,255,255,.28);box-shadow:var(--gl-edge),0 10px 26px -12px rgba(0,0,0,.55),var(--gl-glow);contain:paint;}
 /* Configuración desplegable sobre la barra */
 #navCfgSheet{position:fixed;left:50%;bottom:calc(8px + 64px + 10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:520px;z-index:141;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;border-radius:24px;box-sizing:border-box;background:rgba(8,14,26,.96);border:1px solid rgba(var(--ac-rgb),.35);box-shadow:0 14px 34px -12px rgba(0,0,0,.7);opacity:0;pointer-events:none;transform:translate(-50%,16px) scale(.96);transform-origin:50% 100%;transition:opacity .22s ease,transform .28s cubic-bezier(.3,1.35,.5,1);}
 #navCfgSheet.show{opacity:1;pointer-events:auto;transform:translate(-50%,0) scale(1);}
 body:not(.has-nav) #navCfgSheet,body:not(.in-app) #navCfgSheet{display:none;}
-body.glass #navCfgSheet{background:var(--gl-spec),var(--gl-hi),linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),linear-gradient(rgba(6,10,22,.3),rgba(6,10,22,.3)),rgba(var(--ac-rgb),.18);background-size:auto;border:1px solid rgba(255,255,255,.28);box-shadow:var(--gl-edge),0 14px 34px -12px rgba(0,0,0,.6),var(--gl-glow);backdrop-filter:blur(calc(var(--gl-blur)*.7)) saturate(1.5);-webkit-backdrop-filter:blur(calc(var(--gl-blur)*.7)) saturate(1.5);}
+body.glass #navCfgSheet{background:var(--gl-spec),var(--gl-hi),linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),linear-gradient(rgba(6,10,22,.3),rgba(6,10,22,.3)),rgba(var(--ac-rgb),.18);background-size:auto;border:1px solid rgba(255,255,255,.28);box-shadow:var(--gl-edge),0 14px 34px -12px rgba(0,0,0,.6),var(--gl-glow);}
 #navCfgSheet .bn-c{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px;border-radius:16px;border:1px solid rgba(var(--ac-rgb),.22);background:rgba(var(--ac-rgb),.08);color:#e6f1ff;font-weight:700;font-size:11px;line-height:1.1;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 #navCfgSheet .bn-c i{font-style:normal;font-size:20px;line-height:1;}
 #navCfgSheet .bn-c:active{background:rgba(var(--ac-rgb),.2);}
+
+/* Accesos directos arrastrados desde el menú */
+#bottomNav.many{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;justify-content:flex-start;}
+#bottomNav.many::-webkit-scrollbar{display:none;}
+#bottomNav.many .bn-i,#bottomNav.many .bn-i.wide{flex:1 0 0;min-width:48px;padding:0 2px;}
+#bottomNav.many .bn-i span{font-size:8.5px;}
+#bottomNav .bn-e{font-style:normal;font-size:21px;line-height:24px;height:24px;}
+body.nav-dragging #bottomNav{z-index:300;box-shadow:0 0 0 2px var(--ac),0 10px 26px -12px rgba(0,0,0,.6);}
+body.nav-dragging #bottomNav.drop{background:rgba(var(--ac-rgb),.28);}

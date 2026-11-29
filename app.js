@@ -5986,8 +5986,9 @@ const _FAMOSOS=["Donato","Krek Gamer","Elis","Nobru","Cerol","Bak","Ruok FF","To
 })();
 
 // ── BARRA DE NAVEGACIÓN INFERIOR (opcional: se activa/desactiva en Ajustes → Interfaz) ──
-// Inicio · Pros · Configuración (se despliega) · Guías · Info. Usa el mismo vidrio que el resto de barras y sigue el interruptor de Glassmorphism.
-const _NAV_KEY="sg_navbar";
+// Inicio · Pros · Configuración (se despliega) · Guías · Info, más los accesos directos que arrastres desde el menú ☰ (se guardan en este dispositivo).
+// Vidrio con las mismas capas que el resto de barras, SIN backdrop-filter ni transiciones de color (eso causaba glitch al cambiar de color).
+const _NAV_KEY="sg_navbar", _NAV_CUSTOM_KEY="sg_nav_custom", _NAV_MAX_CUSTOM=4;
 const _NAV_ITEMS=[
   {id:"home",t:"INICIO",svg:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>'},
   {id:"pros",t:"PROS",svg:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'},
@@ -5996,6 +5997,11 @@ const _NAV_ITEMS=[
   {id:"info",t:"INFO",svg:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'}
 ];
 const _NAV_CFG=[["cfgSecAccount","👤","Cuenta"],["cfgSecCreators","🎬","Creadores"],["cfgSecSession","🚪","Sesión"],["cfgSecFondo","🖼️","Fondo"],["cfgSecPersona","🎭","Temas"],["cfgSecColor","🎯","Color"],["cfgSecEffects","✨","Efectos"],["cfgSecInterfaz","🧩","Interfaz"]];
+// Botones del menú ☰ que se pueden arrastrar a la barra (los que ya están por defecto se omiten) y su nombre corto
+const _NAV_SHORT={inboxBtn:"BANDEJA",codesBtn:"CÓDIGOS",freeProductsBtn:"GRATIS",creditsBtn:"CRÉDITOS",rankBtn:"RANKING",creatorBtn:"CREADORES",reviewsBtn:"RESEÑAS",supportBtn:"SOPORTE"};
+const _NAV_SKIP={famousBtn:"PROS",cfgBtn:"CONFIGURACIÓN",infoBtn:"INFO"};
+function _navCustomGet(){ try{ const a=JSON.parse(localStorage.getItem(_NAV_CUSTOM_KEY)||"[]"); return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"&&_NAV_SHORT[x.id]).slice(0,_NAV_MAX_CUSTOM):[]; }catch(e){ return []; } }
+function _navCustomSet(a){ try{ localStorage.setItem(_NAV_CUSTOM_KEY,JSON.stringify(a)); }catch(e){} }
 function _navSheet(open){
   const sh=document.getElementById("navCfgSheet"); if(!sh) return;
   sh.classList.toggle("show",!!open);
@@ -6006,29 +6012,51 @@ function _navGo(id){
   _navSheet(id==="cfg"?!document.getElementById("navCfgSheet").classList.contains("show"):false);
   if(id==="home"){ switchTab("mio"); const m=document.getElementById("myPanel"); if(m) m.scrollTo({top:0,behavior:"smooth"}); const f=document.getElementById("genForm"); if(f&&document.body.classList.contains("ui-gen")) f.scrollIntoView({behavior:"smooth",block:"start"}); _navSync(); }
   else if(id==="pros"){ const b=document.getElementById("famousBtn"); if(b) b.click(); }
-  else if(id==="guias"){ if(typeof showTutorial==="function") showTutorial(); }
+  else if(id==="guias"){ if(confirm("📘 Se abrirá el tutorial de bienvenida.\n\n¿Quieres verlo ahora?")&&typeof showTutorial==="function") showTutorial(); } // solo avisa y pregunta antes de abrirlo
   else if(id==="info"){ const b=document.getElementById("infoBtn"); if(b) b.click(); }
+}
+function _navRender(){
+  const nav=document.getElementById("bottomNav"); if(!nav) return;
+  nav.textContent="";
+  const custom=_navCustomGet(); nav.classList.toggle("many",custom.length>0);
+  const mk=(cls,label,iconHtml,txt)=>{ const b=document.createElement("button"); b.type="button"; b.className=cls; b.setAttribute("aria-label",label); b.innerHTML=iconHtml+'<span></span>'; b.lastChild.textContent=txt; return b; };
+  _NAV_ITEMS.forEach(it=>{
+    const b=mk("bn-i"+(it.wide?" wide":""),it.t,'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+it.svg+'</svg>',(it.id==="cfg"&&custom.length)?"CONFIG.":it.t); // con accesos directos extra el nombre se acorta para que todo quepa
+    b.dataset.nav=it.id; b.addEventListener("click",e=>{ e.stopPropagation(); _navGo(it.id); }); nav.appendChild(b);
+  });
+  custom.forEach(c=>{
+    const b=mk("bn-i bn-x",c.t||_NAV_SHORT[c.id],'<i class="bn-e"></i>',c.t||_NAV_SHORT[c.id]); b.firstChild.textContent=c.e||"📌"; b.dataset.nav="x:"+c.id; b.title="Mantén pulsado (o clic derecho) para quitarlo";
+    b.addEventListener("click",e=>{ e.stopPropagation(); _navSheet(false); const t=document.getElementById(c.id); if(t) t.click(); });
+    b.addEventListener("contextmenu",e=>{ e.preventDefault(); e.stopPropagation(); if(confirm("¿Quitar «"+(c.t||_NAV_SHORT[c.id])+"» de la barra?")){ _navCustomSet(_navCustomGet().filter(x=>x.id!==c.id)); _navRender(); } });
+    nav.appendChild(b);
+  });
+  _navSync();
+}
+// Soltar un botón del menú ☰ sobre la barra: se crea el acceso directo (emoji del botón + nombre corto)
+function _navAddShortcut(id){
+  if(_NAV_SKIP[id]){ notify("ℹ️ Ya tienes «"+_NAV_SKIP[id]+"» en la barra."); return; }
+  if(!_NAV_SHORT[id]) return;
+  const cur=_navCustomGet();
+  if(cur.some(x=>x.id===id)){ notify("ℹ️ Ese acceso directo ya está en la barra."); return; }
+  if(cur.length>=_NAV_MAX_CUSTOM){ notify("⚠️ Máximo "+_NAV_MAX_CUSTOM+" accesos directos. Quita uno con pulsación larga."); return; }
+  const btn=document.getElementById(id); const m=btn&&btn.textContent.trim().match(/^\S+/);
+  cur.push({id,e:(m&&m[0])||"📌",t:_NAV_SHORT[id]}); _navCustomSet(cur); _navRender(); notify("✅ Acceso directo agregado: "+_NAV_SHORT[id]);
 }
 function _navBuild(){
   if(document.getElementById("bottomNav")) return;
   const nav=document.createElement("nav"); nav.id="bottomNav"; nav.setAttribute("aria-label","Navegación");
-  _NAV_ITEMS.forEach(it=>{
-    const b=document.createElement("button"); b.type="button"; b.className="bn-i"+(it.wide?" wide":""); b.dataset.nav=it.id; b.setAttribute("aria-label",it.t);
-    b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+it.svg+'</svg><span>'+it.t+'</span>';
-    b.addEventListener("click",e=>{ e.stopPropagation(); _navGo(it.id); });
-    nav.appendChild(b);
-  });
+  nav.addEventListener("dragover",e=>{ if(document.body.classList.contains("nav-dragging")){ e.preventDefault(); e.dataTransfer.dropEffect="copy"; nav.classList.add("drop"); } });
+  nav.addEventListener("dragleave",()=>nav.classList.remove("drop"));
+  nav.addEventListener("drop",e=>{ e.preventDefault(); nav.classList.remove("drop"); const d=(e.dataTransfer&&e.dataTransfer.getData("text/plain"))||""; if(d.indexOf("sgnav:")===0) _navAddShortcut(d.slice(6)); });
   const sh=document.createElement("div"); sh.id="navCfgSheet"; sh.setAttribute("role","menu");
   _NAV_CFG.forEach(([sec,ico,txt])=>{
     const b=document.createElement("button"); b.type="button"; b.className="bn-c"; b.innerHTML='<i>'+ico+'</i><span>'+txt+'</span>';
     b.addEventListener("click",e=>{ e.stopPropagation(); _navSheet(false); if(typeof openCfgSection==="function") openCfgSection(sec); });
     sh.appendChild(b);
   });
-  document.body.append(sh,nav);
+  document.body.append(sh,nav); _navRender();
   document.addEventListener("click",e=>{ if(!e.target.closest("#navCfgSheet")&&!e.target.closest("#bottomNav")) _navSheet(false); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") _navSheet(false); });
-  ["tMio","tFeed"].forEach(id=>{ const t=document.getElementById(id); if(t) t.addEventListener("click",()=>setTimeout(_navSync,0)); });
-  _navSync();
 }
 function _navApply(on,save){
   if(on) _navBuild(); else _navSheet(false);
@@ -6038,6 +6066,13 @@ function _navApply(on,save){
 }
 (function(){
   const t=document.getElementById("navBarToggle"); if(t) t.addEventListener("change",e=>_navApply(e.target.checked,true));
+  // los botones del menú ☰ se pueden arrastrar a la barra
+  document.querySelectorAll("#menuModal .menu-item[id]").forEach(b=>{
+    if(!_NAV_SHORT[b.id]) return;
+    b.draggable=true;
+    b.addEventListener("dragstart",e=>{ if(!document.body.classList.contains("has-nav")){ e.preventDefault(); notify("ℹ️ Activa la barra en Configuración → Interfaz para arrastrar accesos directos."); return; } e.dataTransfer.setData("text/plain","sgnav:"+b.id); e.dataTransfer.effectAllowed="copy"; document.body.classList.add("nav-dragging"); });
+    b.addEventListener("dragend",()=>{ document.body.classList.remove("nav-dragging"); const n=document.getElementById("bottomNav"); if(n) n.classList.remove("drop"); });
+  });
   let on=false; try{ on=localStorage.getItem(_NAV_KEY)==="1"; }catch(e){}
   _navApply(on,false);
 })();

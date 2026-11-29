@@ -3419,13 +3419,19 @@ function switchTab(t){
   document.getElementById("feedInputArea").style.display=t==="feed"?"flex":"none";
   document.getElementById("myPanel").style.display=t==="mio"?"flex":"none";
   if(_lv.length){
-    _chat.classList.add("tab-anim");
-    _lv.forEach(o=>{ const e=o.e; e.style.display=o.d; e.style.cssText+=";position:absolute;left:"+o.l+"px;top:"+o.tp+"px;width:"+o.w+"px;height:"+o.h+"px;margin:0;box-sizing:border-box;z-index:2;pointer-events:none;";
-      // hoja de libro: la bisagra es el borde del chat (izquierda al avanzar a MI CHAT, derecha al volver a EN VIVO); todas las piezas giran sobre el mismo eje
-      const fwd=(t==="mio"); e.style.transformOrigin=(fwd?-o.l:_chat.clientWidth-o.l)+"px 50%"; e.style.setProperty("--pr",fwd?"-90deg":"90deg"); e.style.setProperty("--sh",fwd?"to right":"to left"); e.classList.add("panel-out"); });
+    // Libro: MI CHAT es la hoja con la bisagra en el borde derecho; EN VIVO es la página de abajo.
+    // Al ir a EN VIVO la hoja de MI CHAT se levanta y se voltea; al ir a MI CHAT la hoja regresa y cae encima de EN VIVO.
+    const toMio=(t==="mio"), mp=document.getElementById("myPanel");
+    _chat.classList.add("tab-anim",toMio?"tab-back":"tab-fwd");
+    _chat.style.setProperty("--pt",Math.min.apply(null,_lv.map(o=>o.tp))+"px");
+    _lv.forEach(o=>{ const e=o.e; e.style.display=o.d; e.style.cssText+=";position:absolute;left:"+o.l+"px;top:"+o.tp+"px;width:"+o.w+"px;height:"+o.h+"px;margin:0;box-sizing:border-box;z-index:"+(toMio?0:2)+";pointer-events:none;";
+      e.classList.remove("panel-in","panel-pre"); // si venía de una entrada reciente, que no se pise con la animación de salida
+      if(toMio){ e.classList.add("panel-under"); }
+      else { e.style.transformOrigin=(_chat.clientWidth-o.l)+"px 50%"; e.style.setProperty("--pr","100deg"); e.classList.add("panel-out"); } });
+    if(toMio&&mp){ mp.style.transformOrigin="100% 50%"; mp.classList.add("page-back"); }
     let tm=null;
-    const done=()=>{ clearTimeout(tm); _lv.forEach(o=>{ o.e.classList.remove("panel-out"); o.e.style.cssText=o.css; o.e.style.display="none"; }); _chat.classList.remove("tab-anim"); if(_tabLeaveDone===done) _tabLeaveDone=null; };
-    tm=setTimeout(done,720); _tabLeaveDone=done;
+    const done=()=>{ clearTimeout(tm); _lv.forEach(o=>{ o.e.classList.remove("panel-out","panel-under"); o.e.style.cssText=o.css; o.e.style.display="none"; }); const m=document.getElementById("myPanel"); if(m){ m.classList.remove("page-back"); m.style.transformOrigin=""; } _chat.classList.remove("tab-anim","tab-back","tab-fwd"); if(_tabLeaveDone===done) _tabLeaveDone=null; };
+    tm=setTimeout(done,1000); _tabLeaveDone=done;
   }
   if(t==="feed"){ const fp=document.getElementById("feedPanel"); _enterPanel(fp,fp,-1); }
   if(t==="mio"){ _enterPanel(document.getElementById("myMsgs"),document.getElementById("myPanel"),1); }

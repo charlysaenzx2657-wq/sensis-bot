@@ -6021,7 +6021,7 @@ function _navGo(id){
   _navSheet(id==="cfg"?!document.getElementById("navCfgSheet").classList.contains("show"):false);
   if(id==="home"){ switchTab("mio"); const m=document.getElementById("myPanel"); if(m) m.scrollTo({top:0,behavior:"smooth"}); const f=document.getElementById("genForm"); if(f&&document.body.classList.contains("ui-gen")) f.scrollIntoView({behavior:"smooth",block:"start"}); _navSync(); }
   else if(id==="pros"){ const b=document.getElementById("famousBtn"); if(b) b.click(); }
-  else if(id==="guias"){ _navConfirm("📘 Se abrirá el tutorial de bienvenida.\n\n¿Quieres verlo ahora?",()=>{ if(typeof showTutorial==="function") showTutorial(); }); } // solo avisa y pregunta antes de abrirlo
+  else if(id==="guias"){ _navConfirm("📘 Se abrirá el tutorial de bienvenida.\n\n¿Quieres verlo ahora?",()=>{ setTimeout(()=>{ if(typeof showTutorial==="function") showTutorial(); },90); }); // el aviso se cierra primero y el tutorial arranca en el siguiente cuadro (no todo en el mismo repintado) } // solo avisa y pregunta antes de abrirlo
   else if(id==="info"){ const b=document.getElementById("infoBtn"); if(b) b.click(); }
 }
 function _navRender(){

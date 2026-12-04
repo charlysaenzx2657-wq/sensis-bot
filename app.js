@@ -3815,11 +3815,21 @@ function _rvStarBar(v,sm){ // 5 estrellas grises con las doradas encima, recorta
   s.setAttribute("role","img"); s.setAttribute("aria-label",v.toFixed(1)+" de 5 estrellas"); s.textContent="★★★★★";
   const g=document.createElement("i"); g.textContent="★★★★★"; s.appendChild(g); return s;
 }
+// Agrega aggregateRating al JSON-LD (resultado enriquecido de Google) con el promedio y el total reales de las reseñas visibles.
+function _rvSetLd(av,n){
+  try{
+    const s=document.querySelector('script[type="application/ld+json"]'); if(!s||n<1) return;
+    const d=JSON.parse(s.textContent);
+    d.aggregateRating={"@type":"AggregateRating",ratingValue:+av.toFixed(1),bestRating:5,worstRating:1,ratingCount:n};
+    s.textContent=JSON.stringify(d);
+  }catch(e){}
+}
 async function _rvLoadLogin(){
   const box=_rvEl("rvLogin"); if(!box) return;
   try{
     const list=await _rvFetch(); box.textContent="";
     if(!list.length) return;
+    _rvSetLd(_rvAvg(list),list.length); // las estrellas de Google salen de las MISMAS reseñas públicas que se ven aquí
     const av=_rvAvg(list), w=document.createElement("div"); w.className="rv-login";
     const head=document.createElement("div"); head.className="rvl-head";
     const num=document.createElement("b"); num.textContent=av.toFixed(1);

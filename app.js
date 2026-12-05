@@ -3224,20 +3224,21 @@ function onBtn(lbl,bd,silent){
   } else if(step==="dpi"){
     data.dpi=lbl.includes("Sí"); if(!silent) addMsg("user",lbl); // silent: al "generar otra" no se manda ningún mensaje
     setTimeout(async()=>{
+      let _p="inicio"; // paso en curso: si algo falla, la consola dice cuál fue
       try{
         // doble check servidor
-        const srv=await getServerCount(nickname);
+        _p="leer-contador"; const srv=await getServerCount(nickname);
         if(srv>=_effectiveMax()){ addMsg("bot","⛔ Ya usaste tus sensis de esta ronda.\n\nSe restablecen en "+_winLeft()+". ☠️⚡"); return; }
         const isPremiumGen=_premiumPending; if(isPremiumGen) _setPremiumPending(false); // one-shot: se consume sí o sí, se publique o no
         // Si es la primera vez que se genera con este modelo exacto, esto
         // consulta specs reales (ver DEPLOY.md) antes de calibrar — con
         // timeout corto para que nunca trabe la generación si la Cloud
         // Function no está desplegada o tarda de más.
-        await _mq; const _ck=_specsChecklistStart(data.marca,data.modelo); // lista "investigando…"
+        _p="specs"; await _mq; const _ck=_specsChecklistStart(data.marca,data.modelo); // lista "investigando…"
         await _lookupDeviceSpecs(data.marca,data.modelo).catch(()=>{});
         await _ck.finish(); _lastSpecsRes=_specsCount(data.marca,data.modelo); // para el aviso de specs del generador
         const r=genSensiMejorado2(data.marca,data.modelo,data.nivel,data.dpi); // motor oficial (genSensiMejorado ya no se usa)
-        myCount=await incServerCount(nickname); updateCounter(); _rvMarkGen();
+        _p="sumar-contador"; myCount=await incServerCount(nickname); updateCounter(); _rvMarkGen(); _p="mostrar";
         const hs=r.hs==="full"?"🎯 HEADSHOT CONFIG":r.hs==="mid"?"⚡ HEADSHOT MID":"";
         const dL=r.dpi?"\n🔵 DPI: "+r.dpi:"";
         const premL=isPremiumGen?"\n✨ PREMIUM (privada, no va al feed)":"";
@@ -3272,7 +3273,7 @@ function onBtn(lbl,bd,silent){
           else addMsg("bot","⛔ Llegaste al límite.\n\nSe restablece en "+_winLeft()+". ☠️⚡");
         },350);
       }catch(e){
-        console.error("Error generando sensi:",e);
+        console.error("Error generando sensi [paso: "+_p+"] uid:",(auth.currentUser&&auth.currentUser.uid)||null,"nick:",nickname,e);
         addMsg("bot","⚠️ Algo falló generando tu sensi. Escribe tu marca y modelo para intentar de nuevo.");
       }finally{
         // Pase lo que pase (éxito o error) el chat SIEMPRE debe quedar libre
@@ -4862,6 +4863,13 @@ async function checkFingerprintBan(){
 }
 
 // ── ENTRAR ────────────────────────────────────────────
+// ¿Puede esta sesión entrar con ese nombre? "ok" = el nombre es suyo o no tiene dueño; "google"/"uso" = lo tiene otra cuenta (de Google / con apodo); "admin" = es el administrador reclamando.
+function _chequeoNombre(ud,storedUID,incomingUID,esAdmin){
+  if(!storedUID||!incomingUID||storedUID===incomingUID) return "ok";
+  if(esAdmin) return "admin";
+  return (ud&&ud.googleAccount)?"google":"uso";
+}
+function _esAdminGoogle(){ const u=auth.currentUser; return !!u&&u.email===ADMIN_EMAIL&&u.emailVerified===true&&(u.providerData||[]).some(p=>p.providerId==="google.com"); }
 async function entrar(googleUID=null){
   let n=document.getElementById("nickIn").value.trim();
   if(!n||n.length<2){ alert("Mínimo 2 letras"); return; }
@@ -4900,19 +4908,15 @@ async function entrar(googleUID=null){
     if(storedUID && storedUID!==authUID && !ud.googleAccount){
       try{ await updateDoc(uRef,{uid:authUID}); storedUID=authUID; ud.uid=authUID; }catch(_e){}
     }
-    // Si el nombre tiene un UID y el que entra tiene otro UID diferente...
-    if(storedUID && incomingUID && storedUID !== incomingUID){
-      // Excepción: si el nombre estaba en uso SIN Google y ahora entra CON Google
-      // se le permite tomar el nombre (actualiza su UID al de Google)
-      // Solo bloquear si la cuenta existente YA tiene Google vinculado con OTRO uid
-      if(ud.googleAccount && storedUID !== googleUID){
-        alert("⛔ Ese nombre ya está vinculado a otra cuenta de Google."); return;
-      }
-      // Si venía sin Google y ahora entra sin Google con diferente uid → bloquear
-      if(!googleUID && !ud.googleAccount && storedUID !== savedUID){
-        alert("⛔ Ese nombre ya está en uso. Elige otro."); return;
-      }
-      // En cualquier otro caso (p.ej. tenía uid local, ahora entra con Google) → permitir
+    // Si el nombre YA existe (como cuenta de Google o como apodo) con OTRO uid, no se entra con él: antes se dejaba pasar en algunos casos y
+    // quedaba una sesión que no era la dueña del nombre (el feed la rechazaba con "not-owner"). Solo se entra si el nombre es de esta cuenta o no existe.
+    {
+      const _chk=_chequeoNombre(ud,storedUID,incomingUID,_esAdminGoogle());
+      if(_chk==="admin"){ // el administrador puede reclamar su propio nombre
+        try{ await updateDoc(uRef,{uid:authUID,googleAccount:true}); storedUID=authUID; ud.uid=authUID; ud.googleAccount=true; }
+        catch(_e){ alert("⛔ No se pudo reasignar el nombre. Cámbialo a mano en Firebase."); return; }
+      } else if(_chk==="google"){ alert("⛔ Ese nombre ya está vinculado a otra cuenta de Google."); return; }
+      else if(_chk==="uso"){ alert("⛔ Ese nombre ya está en uso. Elige otro."); return; }
     }
     if(ud.banned){
       const until=ud.bannedUntil;

@@ -296,7 +296,10 @@ function idbSet(key,val){
   });
 }
 
-const DEVICE_ID=await getDeviceId();
+// La huella del dispositivo (canvas, WebGL, audio, IndexedDB) tardaba cientos de ms EN EL ARRANQUE y bloqueaba toda la interfaz. Ahora se calcula
+// cuando el navegador está libre; solo se necesita al entrar (checkFingerprintBan / entrar) y ahí se espera con "await _devIdP".
+let DEVICE_ID="";
+const _devIdP=new Promise(r=>{ const go=()=>getDeviceId().then(r,()=>r("")); (window.requestIdleCallback||((f)=>setTimeout(f,300)))(go,{timeout:2000}); }).then(v=>{ DEVICE_ID=v; return v; });
 
 // ── FIRESTORE LIMIT (inmutable desde cliente) ─────────
 function getLimitKey(today){
@@ -4850,7 +4853,7 @@ function showBanScreen(msg, untilDate){
 // Verificar si el fingerprint está baneado (aunque usen otro nombre)
 async function checkFingerprintBan(){
   try{
-    await ensureAuth();
+    await ensureAuth(); await _devIdP; // la huella se calcula en segundo plano (ya no bloquea el arranque)
     const qs=await getDocs(query(collection(db,_C.u()),where("did","==",DEVICE_ID),where("banned","==",true),limit(5)));
     let perm=false;
     qs.forEach(d=>{ if(!d.data().bannedUntil) perm=true; });
@@ -4978,6 +4981,7 @@ async function entrar(googleUID=null){
   window._myStreak=_myStreak; window._streakDay=_todayKey;
   const _sf=document.getElementById("streakFloat");
   if(_sf){ _sf.style.display=_myStreak>0?"flex":"none"; document.getElementById("streakFloatNum").textContent=_myStreak; if(window._streakFit) setTimeout(window._streakFit,0); }
+  await _devIdP;
   const _baseDoc={nickname:n, uid:myUID, did:DEVICE_ID, googleAccount:isGoogleUser, lastSeen:serverTimestamp(), online:true, meetId, streak:_myStreak, lastLoginDay:_todayKey};
   if(!(uSnapForMeet&&uSnapForMeet.exists())) await setDoc(uRef,{..._baseDoc,banned:false,createdAt:serverTimestamp()});
   else await setDoc(uRef,_baseDoc,{merge:true});

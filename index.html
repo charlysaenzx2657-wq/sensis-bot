@@ -27,7 +27,22 @@
 <meta name="twitter:title" content="Generador de sensibilidades para Free Fire gratis - SENSIS BOT">
 <meta name="twitter:description" content="Generador de sensibilidad para Free Fire 2026 gratis. Calcula tu sensi perfecta para pegar todo rojo según tu celular, Hz, DPI y tamaño de botón de disparo.">
 <meta name="twitter:image" content="https://sensisbot.com/icon-512.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SENSIS BOT", "alternateName": ["SENSIS GOOD FF", "Sensis Bot Free Fire"], "url": "https://sensisbot.com/", "applicationCategory": "GameApplication", "operatingSystem": "Android, iOS, Web", "inLanguage": "es", "description": "Generador de sensibilidad para Free Fire calibrado según tu celular: pantalla, resolución, frecuencia de refresco (Hz) y chip. Calcula general, punto rojo, mira 2X y 4X, francotirador, cámara 360° y botón de disparo, en nivel bajo, medio o alto, con o sin DPI. Herramienta independiente, no afiliada a Garena.", "featureList": ["Sensibilidad de Free Fire para Android y iPhone", "Calibración según Hz, resolución, pantalla y chip del celular", "Niveles de sensibilidad baja, media y alta", "General, punto rojo, mira 2X, mira 4X, francotirador y cámara 360°", "Tamaño del botón de disparo calibrado", "Opción con DPI o sin DPI", "Chat en vivo con otros jugadores"], "keywords": "sensibilidad free fire, generador de sensibilidad free fire, mejor sensibilidad free fire, sensibilidad free fire android, sensibilidad free fire iphone, sensibilidad free fire para mi celular, configuración de sensibilidad free fire, sensibilidad headshot free fire, sensibilidad punto rojo free fire, sensibilidad francotirador free fire, dpi free fire, sensis free fire, sensis bot"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SENSIS BOT", "alternateName": ["SENSIS GOOD FF", "Sensis Bot Free Fire"], "url": "https://sensisbot.com/", "applicationCategory": "GameApplication", "operatingSystem": "Android, iOS, Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}, "inLanguage": "es", "description": "Generador de sensibilidad para Free Fire calibrado según tu celular: pantalla, resolución, frecuencia de refresco (Hz) y chip. Calcula general, punto rojo, mira 2X y 4X, francotirador, cámara 360° y botón de disparo, en nivel bajo, medio o alto, con o sin DPI. Herramienta independiente, no afiliada a Garena.", "featureList": ["Sensibilidad de Free Fire para Android y iPhone", "Calibración según Hz, resolución, pantalla y chip del celular", "Niveles de sensibilidad baja, media y alta", "General, punto rojo, mira 2X, mira 4X, francotirador y cámara 360°", "Tamaño del botón de disparo calibrado", "Opción con DPI o sin DPI", "Chat en vivo con otros jugadores"], "keywords": "sensibilidad free fire, generador de sensibilidad free fire, mejor sensibilidad free fire, sensibilidad free fire android, sensibilidad free fire iphone, sensibilidad free fire para mi celular, configuración de sensibilidad free fire, sensibilidad headshot free fire, sensibilidad punto rojo free fire, sensibilidad francotirador free fire, dpi free fire, sensis free fire, sensis bot"}</script>
+<script>
+// Estrellas de Google: promedio y total REALES de las reseñas públicas (las mismas que se muestran en la portada). Se leen por la API REST de Firestore
+// sin esperar la sesión de Firebase, para que el dato esté en la página enseguida (la lectura de "reviews" es pública en tus reglas).
+(function(){try{
+  fetch("https://firestore.googleapis.com/v1/projects/sensis-good-ff-217fd/databases/(default)/documents:runQuery?key=AIzaSyBbQYpPdRH_rVeZmMLwU8vBvIX_9-EBnO8",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({structuredQuery:{from:[{collectionId:"reviews"}],orderBy:[{field:{fieldPath:"ts"},direction:"DESCENDING"}],limit:50}})})
+  .then(function(r){return r.json();}).then(function(rows){
+    var st=[]; (rows||[]).forEach(function(x){ var f=x.document&&x.document.fields; if(!f||!f.stars||!f.text) return; var s=parseInt(f.stars.integerValue,10), t=f.text.stringValue; if(s>=1&&s<=5&&typeof t==="string"&&t.length>0) st.push(s); });
+    if(!st.length) return;
+    var el=document.querySelector('script[type="application/ld+json"]'), d=JSON.parse(el.textContent);
+    d.aggregateRating={"@type":"AggregateRating",ratingValue:Math.round(st.reduce(function(a,b){return a+b;},0)/st.length*10)/10,bestRating:5,worstRating:1,ratingCount:st.length};
+    el.textContent=JSON.stringify(d);
+  }).catch(function(){});
+}catch(e){}})();
+</script>
 <link rel="stylesheet" href="styles.css">
 
 </head>
@@ -747,4 +762,4 @@ if(p&&/^[a-z]+$/.test(p.theme||"")&&p.theme!=="custom"&&p.theme!=="default")b.cl
   </div>
 </div>
 
-<script type="module" src="app.js"></script>
+<script type="module" src="app.min.js" onerror="var s=document.createElement('script');s.type='module';s.src='app.js';document.body.appendChild(s);"></script>

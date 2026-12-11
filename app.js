@@ -3839,12 +3839,13 @@ async function _rvLoadLogin(){
     const num=document.createElement("b"); num.textContent=av.toFixed(1);
     const col=document.createElement("div"); col.className="rvl-col"; const sm=document.createElement("small"); sm.textContent=_rvCountTxt(list)+(list.length===1?" reseña":" reseñas")+" de la comunidad";
     col.append(_rvStarBar(av,false),sm); head.append(num,col); w.appendChild(head);
-    list.slice(0,2).forEach(r=>{
+    const lst=document.createElement("div"); lst.className="rvl-list"; w.appendChild(lst); // lista con scroll: aquí van TODAS las reseñas
+    list.forEach(r=>{
       const it=document.createElement("div"); it.className="rvl-item";
       const tp=document.createElement("div"); tp.className="rvl-top"; const nk=document.createElement("span"); nk.className="rvl-nick"; nk.textContent=String(r.nick||"Jugador").slice(0,24);
       tp.append(_rvStarBar(r.stars,true),nk);
-      const p=document.createElement("p"); p.textContent="“"+(r.text.length>110?r.text.slice(0,110)+"…":r.text)+"”";
-      it.append(tp,p); w.appendChild(it);
+      const p=document.createElement("p"); p.textContent="“"+r.text+"”";
+      it.append(tp,p); lst.appendChild(it);
     });
     box.appendChild(w);
   }catch(e){ /* sin permiso o sin red: la franja simplemente no aparece */ }

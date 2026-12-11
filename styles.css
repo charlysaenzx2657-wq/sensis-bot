@@ -914,7 +914,8 @@ body #myInputArea,body.glass #myInputArea{background:none!important;border:none!
 .rvl-item{padding:8px 10px;border-radius:12px;background:rgba(0,0,0,0.22);border:1px solid rgba(var(--ac-rgb),0.12);}
 .rvl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .rvl-nick{font-size:11px;font-weight:900;color:var(--ac);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.rvl-item p{margin:5px 0 0;font-size:11.5px;line-height:1.4;color:rgba(228,242,255,0.85);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
+.rvl-item p{margin:5px 0 0;font-size:11.5px;line-height:1.4;color:rgba(228,242,255,0.85);word-break:break-word;}
+.rvl-list{display:flex;flex-direction:column;gap:8px;max-height:min(40vh,320px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px;}
 /* En pantallas bajas el login se puede desplazar en vez de cortar la franja de reseñas */
 #loginScreen{overflow-y:auto!important;-webkit-overflow-scrolling:touch;}
 @supports (justify-content:safe center){#loginScreen{justify-content:safe center!important;}}

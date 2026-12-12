@@ -15,15 +15,15 @@
 5. **Sistema de límites:** Cuenta con un límite de generaciones cada 5 horas visible en el contador superior.
 
 ## Algoritmo y parámetros de calibración
-- **Análisis automático de hardware:** Busca especificaciones reales del teléfono en internet (tamaño y forma de pantalla, resolución, tasa de refresco en Hz y procesador/chip). Si falta algún dato técnico, lo estima según la gama y marca del equipo.
+- **Análisis automático de hardware:** Busca especificaciones reales del teléfono en internet (tamaño y forma de pantalla, resolución, tasa de refresco en Hz y procesador/chip). Si falta algún dato técnico, lo estima según la gama y marca del equipo; el usuario puede corregir las specs con el lápiz y quedan guardadas en su dispositivo.
 - **Cálculo por Hz y resolución:** Ajusta automáticamente el tamaño del botón de disparo y la altura de la sensibilidad General según la pantalla.
 - **Los 12 movimientos del personaje:** Calibra la velocidad de giro y apuntado evaluando las 12 acciones del jugador en Free Fire (quieto, adelante, atrás, lateral, salto, agachado, etc.).
 - **Física y estadística dinámica:** Cada tabla se calcula matemáticamente desde cero; no utiliza números fijos y evita repetir valores pegados entre dos generaciones seguidas.
 - **Separación de Mira Rojo:** Mantiene una distancia calibrada entre el Punto Rojo y la sensibilidad General para evitar que los disparos se queden pegados al pecho o pasen por encima de la cabeza.
 
 ## Funciones de comunidad y herramientas adicionales
-- **Chat En Vivo (HUDs):** Espacio interactivo para compartir y explorar códigos de HUD personalizados de la comunidad.
-- **Sistema de recompensas y gamificación:** Incluye Bandeja de mensajes, canje de Códigos, Productos Gratis (como comandos y configuraciones), sistema de Créditos por invitación, Ranking de usuarios y Programa Creadores para TikTok y YouTube.
+- **Chat En Vivo (HUDs):** Espacio interactivo para compartir y explorar códigos de HUD personalizados de la comunidad, de 1 a 10 dedos.
+- **Sistema de recompensas y gamificación:** Incluye Bandeja de mensajes, canje de Códigos, Productos Gratis (como comandos y configuraciones), sistema de Créditos (+1 sensi cada 5 horas permanente por cada amigo invitado y +1 sensi cada 5 horas permanente por unirse al grupo de sensibilidades de WhatsApp, una sola vez por usuario), Ranking de usuarios y Programa Creadores para TikTok y YouTube.
 - **Soporte integrado:** Canal directo para reportar errores, bugs, sugerencias o vulnerabilidades al desarrollador.
 
 ## Personalización visual e interfaz

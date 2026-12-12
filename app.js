@@ -699,9 +699,31 @@ function _buildPartialResult(d){
 function _deviceKey(marca,modelo){
   return (String(marca||"").trim()+"|"+String(modelo||"").trim()).toLowerCase().replace(/\s+/g," ").slice(0,180);
 }
+
+// ── Specs EDITABLES por el usuario (solo cuando salió el estimado por gama) ──
+// Si no se encontraron las specs reales, el cuadro de specs muestra un lápiz ✏️: el usuario corrige pantalla, Hz, resolución y chip.
+// Se guardan en localStorage (por modelo) y, desde entonces, ese modelo usa SUS datos en vez del estimado. Nunca se guarda nada de modelos con datos reales.
+// Además, UNA VEZ POR DÍA (el día local del dispositivo) se le REGALA una sensi recalculada con sus datos (no gasta límite, no va al feed). Ningún texto dice cuándo vuelve el regalo.
+const _SPEC_EDIT_KEY="sg_spec_edits";
+let _giftNow=false; // one-shot: la próxima generación es el regalo (la consume onBtn)
+function _specEditsGet(){ try{ const o=JSON.parse(localStorage.getItem(_SPEC_EDIT_KEY)); return (o&&typeof o==="object"&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+function _specEditGet(marca,modelo){
+  const e=_specEditsGet()[_deviceKey(marca,modelo)]; if(!e||typeof e!=="object") return null;
+  const r=_buildPartialResult(e); return r.found?{...r,_user:true}:null; // se revalida siempre: si el localStorage se alteró a mano, lo inválido se descarta
+}
+function _specEditSave(marca,modelo,raw){
+  try{ const o=_specEditsGet(), k=_deviceKey(marca,modelo);
+    o[k]={diagIn:raw.diagIn,refreshHz:raw.refreshHz,resolution:raw.resolution,chip:raw.chip};
+    localStorage.setItem(_SPEC_EDIT_KEY,JSON.stringify(o)); return true; }catch(e){ return false; }
+}
+const _SPEC_GIFT_KEY="sg_spec_gift_day";
+function _giftDay(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function _giftAvail(){ try{ return localStorage.getItem(_SPEC_GIFT_KEY)!==_giftDay(); }catch(e){ return true; } }
+function _giftMark(){ try{ localStorage.setItem(_SPEC_GIFT_KEY,_giftDay()); }catch(e){} }
 async function _lookupDeviceSpecs(marca,modelo){
   if(!marca||!modelo||String(modelo).trim().toLowerCase()===String(marca).trim().toLowerCase()) return null; // sin modelo real no hay nada que investigar
   const key=_deviceKey(marca,modelo);
+  const _ed=_specEditGet(marca,modelo); if(_ed){ _deviceSpecsCache.set(key,_ed); return _ed; } // specs corregidas por el usuario (localStorage): mandan sobre el estimado
   if(_deviceSpecsCache.has(key)){
     const c=_deviceSpecsCache.get(key);
     // Un resultado con datos se queda siempre; un "no encontrado" caduca (20 s si fue un error, 5 min si el
@@ -2252,7 +2274,7 @@ document.getElementById("rankingCloseX").addEventListener("click",()=>{
 document.getElementById("creditsBtn").addEventListener("click",()=>{
   const link=location.origin+location.pathname+"?ref="+encodeURIComponent(nickname);
   document.getElementById("referralLinkIn").value=link;
-  document.getElementById("creditsModal").classList.add("show");
+  document.getElementById("creditsModal").classList.add("show"); _waGroupRefresh();
 });
 document.getElementById("creditsCloseX").addEventListener("click",()=>{
   document.getElementById("creditsModal").classList.remove("show");
@@ -3162,7 +3184,8 @@ function _specsChecklistStart(marca,modelo){
         rows[i].v.textContent=vals[i][0]; rows[i].r.className="spk-r "+(vals[i][1]?"ok":"est"); rows[i].s.textContent=vals[i][1]?"✓":"≈"; pgi.style.width=((i+1)/rows.length*100)+"%";
         c.scrollTop=c.scrollHeight;
       }
-      t.textContent=sp.found?"✅ ESPECIFICACIONES ENCONTRADAS":"📊 CALIBRACIÓN ESTIMADA POR GAMA";
+      t.textContent=sp._user?"✏️ SPECS EDITADAS POR TI":sp.found?"✅ ESPECIFICACIONES ENCONTRADAS":"📊 CALIBRACIÓN ESTIMADA POR GAMA";
+      _specPenAdd(b,sp,vals,{marca,modelo,nivel:data.nivel,dpi:data.dpi});
       await wait(350);
     }catch(e){ console.error("checklist:",e); }
   }};
@@ -3173,7 +3196,7 @@ function addMsg(from,text,opts={}){
   // Los mensajes del bot esperan su turno y salen tras las 3 bolitas "escribiendo…"
   if(!opts._q&&((from==="bot"&&!opts.adm)||_mqN>0)){ _mqPush(()=>addMsg(from,text,{...opts,_q:1}),(from==="bot"&&!opts.adm)?(opts.table?380:Math.min(1100,450+String(text).length*9)):0); return; }
   const c=document.getElementById("myMsgs");
-  const w=document.createElement("div"); w.className="mw "+from;
+  const w=document.createElement("div"); w.className="mw "+from; if(opts.gift) w.classList.add("gift"); // aviso del regalo: en el Generador se deja visible (el resto de burbujas del bot se ocultan)
   const b=document.createElement("div"); b.className="bub "+(opts.adm?"adm":from);
   b.textContent=text;
   if(opts.table){ _buildSensiTable(b,opts.table); w.classList.add("wide"); }
@@ -3228,11 +3251,12 @@ function onBtn(lbl,bd,silent){
     data.dpi=lbl.includes("Sí"); if(!silent) addMsg("user",lbl); // silent: al "generar otra" no se manda ningún mensaje
     setTimeout(async()=>{
       let _p="inicio"; // paso en curso: si algo falla, la consola dice cuál fue
+      const _gift=_giftNow; _giftNow=false; // regalo por specs corregidas: no gasta límite, no consume premium y no se publica en el feed
       try{
         // doble check servidor
         _p="leer-contador"; const srv=await getServerCount(nickname);
-        if(srv>=_effectiveMax()){ addMsg("bot","⛔ Ya usaste tus sensis de esta ronda.\n\nSe restablecen en "+_winLeft()+". ☠️⚡"); return; }
-        const isPremiumGen=_premiumPending; if(isPremiumGen) _setPremiumPending(false); // one-shot: se consume sí o sí, se publique o no
+        if(!_gift&&srv>=_effectiveMax()){ addMsg("bot","⛔ Ya usaste tus sensis de esta ronda.\n\nSe restablecen en "+_winLeft()+". ☠️⚡"); return; }
+        const isPremiumGen=!_gift&&_premiumPending; if(isPremiumGen) _setPremiumPending(false); // one-shot: se consume sí o sí, se publique o no
         // Si es la primera vez que se genera con este modelo exacto, esto
         // consulta specs reales (ver DEPLOY.md) antes de calibrar — con
         // timeout corto para que nunca trabe la generación si la Cloud
@@ -3241,7 +3265,7 @@ function onBtn(lbl,bd,silent){
         await _lookupDeviceSpecs(data.marca,data.modelo).catch(()=>{});
         await _ck.finish(); _lastSpecsRes=_specsCount(data.marca,data.modelo); // para el aviso de specs del generador
         const r=genSensiMejorado2(data.marca,data.modelo,data.nivel,data.dpi); // motor oficial (genSensiMejorado ya no se usa)
-        _p="sumar-contador"; myCount=await incServerCount(nickname); updateCounter(); _rvMarkGen(); _p="mostrar";
+        _p="sumar-contador"; if(!_gift) myCount=await incServerCount(nickname); updateCounter(); _rvMarkGen(); _p="mostrar";
         const hs=r.hs==="full"?"🎯 HEADSHOT CONFIG":r.hs==="mid"?"⚡ HEADSHOT MID":"";
         const dL=r.dpi?"\n🔵 DPI: "+r.dpi:"";
         const premL=isPremiumGen?"\n✨ PREMIUM (privada, no va al feed)":"";
@@ -3256,8 +3280,10 @@ function onBtn(lbl,bd,silent){
           step="dpi";
           onBtn(data.dpi?"✅ Sí, con DPI":"❌ Sin DPI",document.createElement("div"),true);
         }});
+        if(_gift) addMsg("bot","🎁 Esta sensi fue regalada.\n\nMotivo: no encontramos las specs reales de tu celular y la primera salió con un estimado por gama. Como corregiste tus datos, te regalamos esta sensi recalculada con ellos: no se descontó de tu límite. Tus specs quedaron guardadas en este dispositivo.",{gift:1});
+        if(_gift) await _mq; // el regalo no espera al feed: se aguarda a que salgan la sensi y el aviso antes de dar el flujo por terminado (si no, el generador borraba el cuadro de specs)
         const _uRef=doc(db,_C.u(),nickname);
-        if(!isPremiumGen){
+        if(!isPremiumGen&&!_gift){
           const uSnap2=await getDoc(_uRef).catch(()=>null);
           const isCreator=uSnap2&&uSnap2.exists()&&uSnap2.data().creatorVerified===true;
           // Migrado a Supabase: las sensibilidades publicadas al feed ya no van a Firestore
@@ -3577,8 +3603,8 @@ async function _popupsStart(){
   if(!document.body.classList.contains("in-app")){ _pqStarted=false; return; }
   const first=_tutFirstRun; _tutFirstRun=false;
   if(_lsG("sg_wa_followed")!=="1"){ await _modalWait("waModal"); await wait(650); }
-  if(_uFlags.updCalib2!==true&&_lsG("sg_upd_calib2")!=="1"){
-    _lsS("sg_upd_calib2","1"); _uFlags.updCalib2=true; _markUserFlag("updCalib2");
+  if(_uFlags.updNews2!==true&&_lsG("sg_upd_news2")!=="1"){ // novedades: créditos por unirse al grupo + todas las reseñas en el login (se muestran UNA vez por usuario)
+    _lsS("sg_upd_news2","1"); _uFlags.updNews2=true; _markUserFlag("updNews2");
     if(!first){ await _modalWait("updModal"); await wait(650); }
   }
   if(!first&&_uFlags.rvAsked!==true&&_lsG("sg_rv_asked")!=="1"){
@@ -3596,29 +3622,39 @@ document.getElementById("waCloseX").addEventListener("click",()=>{
   document.getElementById("waModal").classList.remove("show");
   if(_waTimerId){ clearInterval(_waTimerId); _waTimerId=null; }
 });
-document.getElementById("waJoinBtn").addEventListener("click",function(){
-  const btn=this;
-  const statusEl=document.getElementById("waStatusMsg");
-  window.open(WA_LINK,"_blank");
-  // Cuenta regresiva real de 3s (no depende de detectar si volviste a la pestaña,
-  // que en muchos navegadores móviles no es confiable).
+// ── CRÉDITO POR UNIRSE AL GRUPO: +1 sensi/5h PERMANENTE, UNA sola vez por usuario ──
+// Candado doble: documento "groupBonus/{nick}" (uno por usuario, imposible cobrarlo dos veces) + bandera "waGroupCredit" en el usuario. Un solo lote atómico.
+// WhatsApp no avisa si de verdad entraste: el crédito se da tras abrir el link y esperar 3 s (igual que antes con el aviso del canal).
+const _waGroupDone=()=>_uFlags.waGroupCredit===true||_lsG("sg_wa_group_credit")==="1";
+function _waGroupRefresh(){
+  const b=document.getElementById("waGroupBtn"), t=document.getElementById("waGroupBtnT"), s=document.getElementById("waGroupStatus"); if(!b) return;
+  if(_waGroupDone()){ b.disabled=true; b.style.opacity="0.55"; t.textContent="✅ CRÉDITO YA RECLAMADO"; s.textContent="Tu +1 sensi/5h permanente ya está activo."; }
+  else{ b.disabled=false; b.style.opacity="1"; t.textContent="UNIRME AL GRUPO"; s.textContent=""; }
+}
+async function _waGroupClaim(btn,statusEl,onEnd){
+  if(!nickname||btn.dataset.busy==="1") return;
+  if(_waGroupDone()){ window.open(WA_LINK,"_blank"); statusEl.textContent="✅ Ya reclamaste este crédito antes."; _waGroupRefresh(); if(onEnd) onEnd(); return; }
+  btn.dataset.busy="1"; btn.disabled=true; btn.style.opacity="0.6"; window.open(WA_LINK,"_blank");
   if(_waTimerId) clearInterval(_waTimerId);
-  let secondsLeft=3;
-  btn.disabled=true; btn.style.opacity="0.6";
-  statusEl.textContent="⏳ Espera "+secondsLeft+"s (tiempo de unirte al canal)...";
-  _waTimerId=setInterval(()=>{
-    secondsLeft--;
-    if(secondsLeft>0){
-      statusEl.textContent="⏳ Espera "+secondsLeft+"s (tiempo de unirte al canal)...";
-    } else {
-      clearInterval(_waTimerId); _waTimerId=null;
-      localStorage.setItem("sg_wa_followed","1");
-      statusEl.textContent="✅ ¡Gracias por unirte!";
-      btn.disabled=false; btn.style.opacity="1";
-      setTimeout(()=>document.getElementById("waModal").classList.remove("show"), 1200);
+  let left=3; statusEl.textContent="⏳ Espera "+left+"s (tiempo de unirte al grupo)...";
+  await new Promise(res=>{ _waTimerId=setInterval(()=>{ left--; if(left>0) statusEl.textContent="⏳ Espera "+left+"s (tiempo de unirte al grupo)..."; else{ clearInterval(_waTimerId); _waTimerId=null; res(); } },1000); });
+  try{
+    const lockRef=doc(db,"groupBonus",nickname), uRef=doc(db,_C.u(),nickname);
+    const [lk,us]=await Promise.all([getDoc(lockRef),getDoc(uRef)]); const ud=us.exists()?us.data():{};
+    if(lk.exists()||ud.waGroupCredit===true){ _lsS("sg_wa_group_credit","1"); _uFlags.waGroupCredit=true; statusEl.textContent="✅ Ya reclamaste este crédito antes."; }
+    else{
+      const cur=(typeof ud.maxOverride==="number")?ud.maxOverride:MAX_DEF, nuevo=cur+1, wb=writeBatch(db);
+      wb.set(lockRef,{nick:nickname,ts:serverTimestamp()}); wb.set(uRef,{maxOverride:nuevo,waGroupCredit:true},{merge:true}); await wb.commit();
+      myMax=nuevo; updateCounter(); _lsS("sg_wa_group_credit","1"); _uFlags.waGroupCredit=true;
+      statusEl.textContent="🎉 ¡Listo! Ganaste +1 sensi/5h PERMANENTE. Tu límite ahora es "+nuevo+".";
     }
-  },1000);
+  }catch(e){ console.error("crédito del grupo:",e); statusEl.textContent="⚠️ No se pudo acreditar ahora. Intenta de nuevo en un momento."; btn.dataset.busy=""; btn.disabled=false; btn.style.opacity="1"; return; }
+  btn.dataset.busy=""; _waGroupRefresh(); if(onEnd) onEnd();
+}
+document.getElementById("waJoinBtn").addEventListener("click",function(){
+  _waGroupClaim(this,document.getElementById("waStatusMsg"),()=>{ _lsS("sg_wa_followed","1"); setTimeout(()=>document.getElementById("waModal").classList.remove("show"),1800); });
 });
+document.getElementById("waGroupBtn").addEventListener("click",function(){ _waGroupClaim(this,document.getElementById("waGroupStatus"),null); });
 
 document.getElementById("menuBtn").addEventListener("click",()=>{
   document.getElementById("menuModal").classList.add("show");
@@ -5899,7 +5935,7 @@ function _genBusyUI(on,soft){ // on=true: cargando · on=false: libre · soft=tr
 // ── Cuadro de specs del generador (distinto al chat): mientras investiga, 4 casillas "esqueleto" brillando; al terminar, cada casilla se llena con su dato real (✓) o estimado (≈) ──
 function _specVals(marca,modelo){
   const sp=_deviceSpecsCache.get(_deviceKey(marca,modelo))||{}, pf=_screenProfile(marca,modelo), nn=(x,f)=>(x!=null&&isFinite(x))?f(+x):"—";
-  return {found:!!sp.found,vals:[
+  return {found:!!sp.found,user:!!sp._user,sp,vals:[
     sp.diagIn!=null?[nn(sp.diagIn,x=>x.toFixed(1)+"″"),1]:[nn(pf.diagIn,x=>x.toFixed(1)+"″"),0],
     sp.refreshHz!=null?[nn(sp.refreshHz,x=>Math.round(x)+" Hz"),1]:[nn(pf.refreshHz,x=>Math.round(x)+" Hz"),0],
     (sp.resLong!=null&&sp.resShort!=null)?[Math.round(sp.resLong)+"×"+Math.round(sp.resShort),1]:[nn(pf.resLong,x=>Math.round(x))+"×"+nn(pf.resShort,x=>Math.round(x)),0],
@@ -5917,9 +5953,9 @@ function _genSkeleton(){
 function _genSpecsStart(marca,modelo){
   return {async finish(){
     try{
-      const b=document.getElementById("genSpecsBox"), {vals,found}=_specVals(marca,modelo);
+      const b=document.getElementById("genSpecsBox"), {vals,found,user,sp}=_specVals(marca,modelo);
       b.textContent=""; b.className="";
-      const t=document.createElement("div"); t.className="gsp-t"; t.textContent=found?"✅ ESPECIFICACIONES ENCONTRADAS":"📊 ESTIMADAS POR GAMA";
+      const t=document.createElement("div"); t.className="gsp-t"; t.textContent=user?"✏️ SPECS EDITADAS POR TI":found?"✅ ESPECIFICACIONES ENCONTRADAS":"📊 ESTIMADAS POR GAMA";
       const g=document.createElement("div"); g.className="gsp-g";
       vals.forEach((v,i)=>{
         const x=document.createElement("div"); x.className="gsp-c "+(v[1]?"ok":"est"); x.style.animationDelay=(i*85)+"ms";
@@ -5928,18 +5964,90 @@ function _genSpecsStart(marca,modelo){
         const s=document.createElement("span"); s.className="gsp-s"; s.textContent=v[1]?"✓":"≈";
         x.append(l,val,s); g.appendChild(x);
       });
-      b.append(t,g);
+      b.append(t,g); _specPenAdd(b,sp,vals,{marca,modelo,nivel:data.nivel,dpi:data.dpi});
       await new Promise(r=>setTimeout(r,4*85+180));
     }catch(e){ console.error("specs generador:",e); }
   }};
+}
+// ── Lápiz ✏️ y ventana para editar las specs (solo si hay algo estimado por gama o ya eran specs del usuario) ──
+function _specPenAdd(host,sp,vals,ctx){
+  try{
+    if(!host||!(sp&&sp._user)&&!vals.some(v=>!v[1])) return; // todo con datos reales: no hay nada que corregir
+    const b=document.createElement("button"); b.type="button"; b.className="spec-pen"; b.title="Editar specs"; b.setAttribute("aria-label","Editar specs"); b.textContent="✏️";
+    b.addEventListener("click",e=>{ e.stopPropagation(); _specEditOpen(ctx); });
+    host.classList.add("has-pen"); host.appendChild(b);
+  }catch(e){ console.error("lápiz specs:",e); }
+}
+let _seCtx=null;
+function _specEditEl(){
+  let m=document.getElementById("specEditModal"); if(m) return m;
+  m=document.createElement("div"); m.className="overlay"; m.id="specEditModal";
+  const box=document.createElement("div"); box.className="mbox"; box.style.position="relative";
+  const x=document.createElement("span"); x.textContent="✕"; x.title="Cerrar"; x.style.cssText="position:absolute;top:10px;right:14px;font-size:18px;color:rgba(160,215,255,0.5);cursor:pointer;line-height:1;";
+  const ic=document.createElement("div"); ic.style.cssText="text-align:center;font-size:34px;margin:6px 0 4px;"; ic.textContent="✏️";
+  const ti=document.createElement("div"); ti.style.cssText="text-align:center;font-size:16px;font-weight:900;color:var(--ac);margin-bottom:6px;"; ti.textContent="EDITAR SPECS";
+  const sub=document.createElement("div"); sub.id="seSub"; sub.className="se-sub";
+  box.append(x,ic,ti,sub);
+  [["seDiag","Pantalla (pulgadas)","number","Ej: 6.7"],["seHz","Frecuencia (Hz)","number","Ej: 120"],["seRes","Resolución (largo x ancho)","text","Ej: 2400x1080"],["seChip","Chip (opcional)","text","Ej: Snapdragon 680"]].forEach(f=>{
+    const r=document.createElement("div"); r.className="se-row"; const l=document.createElement("label"); l.htmlFor=f[0]; l.textContent=f[1];
+    const i=document.createElement("input"); i.className="inp"; i.id=f[0]; i.type=f[2]; i.placeholder=f[3]; i.autocomplete="off"; i.maxLength=60;
+    if(f[2]==="number"){ i.inputMode="decimal"; i.step="any"; }
+    r.append(l,i); box.appendChild(r);
+  });
+  const st=document.createElement("div"); st.id="seStatus"; st.className="sup-status";
+  const ok=document.createElement("button"); ok.type="button"; ok.id="seOk"; ok.className="cbtn cbtn-p"; ok.textContent="✅ ACEPTAR";
+  const no=document.createElement("button"); no.type="button"; no.id="seNo"; no.className="cbtn cbtn-g"; no.textContent="CANCELAR";
+  box.append(st,ok,no); m.appendChild(box); document.body.appendChild(m);
+  const close=()=>m.classList.remove("show");
+  x.addEventListener("click",close); no.addEventListener("click",close); m.addEventListener("click",e=>{ if(e.target===m) close(); }); ok.addEventListener("click",_specEditAccept);
+  return m;
+}
+function _specEditOpen(ctx){
+  if(!ctx||!ctx.marca||!ctx.modelo) return;
+  _seCtx=ctx; const m=_specEditEl(), g=id=>document.getElementById(id);
+  const sp=_deviceSpecsCache.get(_deviceKey(ctx.marca,ctx.modelo))||{}, pf=_screenProfile(ctx.marca,ctx.modelo);
+  g("seDiag").value=+(sp.diagIn!=null?sp.diagIn:pf.diagIn).toFixed(1);
+  g("seHz").value=Math.round(sp.refreshHz!=null?sp.refreshHz:pf.refreshHz);
+  g("seRes").value=Math.round(sp.resLong!=null?sp.resLong:pf.resLong)+"x"+Math.round(sp.resShort!=null?sp.resShort:pf.resShort);
+  g("seChip").value=sp.chip||"";
+  const first=_giftAvail();
+  g("seSub").textContent=ctx.marca+" "+ctx.modelo+"\n"+(first?"Corrige los datos de tu celular. Al aceptar te regalamos 1 sensi recalculada con ellos (no gasta tu límite).":"Corrige los datos de tu celular. Se guardan en este dispositivo y las próximas sensis de este modelo los usarán.");
+  const st=g("seStatus"); st.textContent=""; m.classList.add("show");
+}
+function _specEditAccept(){
+  const ctx=_seCtx; if(!ctx) return; const g=id=>document.getElementById(id), st=g("seStatus"), err=t=>{ st.textContent=t; st.style.color="#FF5566"; };
+  const raw={diagIn:_num(g("seDiag").value),refreshHz:_num(g("seHz").value),resolution:g("seRes").value.trim(),chip:g("seChip").value.trim().slice(0,60)};
+  const r=_buildPartialResult(raw), ipad=/ipad/i.test(ctx.marca);
+  if(r.diagIn==null&&!ipad) return err("Pantalla: escribe un tamaño entre "+LIMITS_DEVICE.diagIn[0]+" y "+LIMITS_DEVICE.diagIn[1]+" pulgadas.");
+  if(r.refreshHz==null) return err("Frecuencia: escribe los Hz de tu pantalla (entre 24 y 360).");
+  if(r.resShort==null) return err("Resolución: escribe largo x ancho, por ejemplo 2400x1080.");
+  const key=_deviceKey(ctx.marca,ctx.modelo), first=_giftAvail(), gen=document.body.classList.contains("ui-gen");
+  const canGift=first&&step==="idle"&&!(gen&&_genBusy); // el regalo solo corre si no hay otra generación en curso
+  const saved=_specEditSave(ctx.marca,ctx.modelo,raw); if(canGift) _giftMark();
+  _deviceSpecsCache.set(key,{...r,_user:true}); // ya cuenta para la siguiente sensi aunque el navegador no deje guardar
+  document.getElementById("specEditModal").classList.remove("show");
+  if(!saved) notify("⚠️ No se pudieron guardar tus specs en este dispositivo; solo valen hasta que cierres la página.");
+  if(raw.chip&&r.chipScore==null) notify("ℹ️ No reconocí ese chip: su potencia se estima por gama.");
+  if(canGift){
+    _giftNow=true;
+    if(gen) _genRun(ctx.marca,ctx.modelo,ctx.nivel||"media",!!ctx.dpi);
+    else{ data={marca:ctx.marca,modelo:ctx.modelo,nivel:ctx.nivel||"media",dpi:!!ctx.dpi}; step="dpi"; onBtn(data.dpi?"✅ Sí, con DPI":"❌ Sin DPI",document.createElement("div"),true); }
+  }else{
+    if(gen) _genSpecsStart(ctx.marca,ctx.modelo).finish();
+    notify("✅ Specs guardadas. Tus próximas sensis de este modelo las usarán.");
+  }
 }
 function _genGo(){
   if(_genBusy||step!=="idle"){ return; }
   const marca=document.getElementById("genBrand").value, raw=document.getElementById("genModel").value.trim().replace(/\s+/g," ");
   if(!marca){ notify("⚠️ Elige la marca de tu celular."); return; }
   if(raw.length<2){ notify("⚠️ Escribe el modelo de tu celular."); return; }
-  const modelo=exMod(marca+" "+raw,marca)||raw, form=document.getElementById("genForm"), box=document.getElementById("genSpecsBox");
-  data={marca,modelo,nivel:_genLv,dpi:_genDpiOn&&_grp(marca)!=="E"};
+  const modelo=exMod(marca+" "+raw,marca)||raw;
+  _genRun(marca,modelo,_genLv,_genDpiOn&&_grp(marca)!=="E");
+}
+function _genRun(marca,modelo,nivel,dpi){ // también lo usa el regalo de specs editadas (misma marca/modelo/nivel/DPI de la sensi anterior)
+  const form=document.getElementById("genForm"), box=document.getElementById("genSpecsBox");
+  data={marca,modelo,nivel,dpi};
   _lastSpecsRes=null; _genSpec(null); document.getElementById("myMsgs").textContent=""; form.classList.remove("has-out"); box.textContent=""; box.className="";
   const bt=document.getElementById("genBtn"); bt.classList.remove("done");
   _genBusyUI(true); _genSkeleton();                       // el cuadro sale pegado al botón desde el primer momento y se va llenando

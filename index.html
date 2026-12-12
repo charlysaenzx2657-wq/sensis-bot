@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#03070D">
 <meta name="monetag" content="bf35e2962ec45134f9335b0f05f06a6b">
 <title>Generador de sensibilidades para Free Fire gratis - SENSIS BOT</title>
-<meta name="description" content="Generador de sensibilidad para Free Fire 2026 gratis. Calcula tu sensi perfecta para pegar todo rojo según tu celular, Hz, DPI y tamaño de botón de disparo.">
+<meta name="description" content="Generador de sensibilidad para Free Fire 2026 gratis. Calcula tu sensi perfecta para pegar todo rojo según tu celular, Hz, DPI y botón de disparo. De 0 a 200.">
 <meta name="keywords" content="sensibilidad free fire, generador de sensibilidad free fire, mejor sensibilidad free fire, sensibilidad free fire android, sensibilidad free fire iphone, sensibilidad free fire para mi celular, configuración de sensibilidad free fire, sensibilidad headshot free fire, sensibilidad punto rojo free fire, sensibilidad francotirador free fire, dpi free fire, sensis free fire, sensis bot">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="SENSIS GOOD FF">
@@ -21,11 +21,11 @@
 <meta property="og:locale" content="es_LA">
 <meta property="og:url" content="https://sensisbot.com/">
 <meta property="og:title" content="Generador de sensibilidades para Free Fire gratis - SENSIS BOT">
-<meta property="og:description" content="Generador de sensibilidad para Free Fire 2026 gratis. Calcula tu sensi perfecta para pegar todo rojo según tu celular, Hz, DPI y tamaño de botón de disparo.">
+<meta property="og:description" content="Generador de sensibilidad para Free Fire 2026 gratis. Calcula tu sensi perfecta para pegar todo rojo según tu celular, Hz, DPI y botón de disparo. De 0 a 200.">
 <meta property="og:image" content="https://sensisbot.com/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Generador de sensibilidades para Free Fire gratis - SENSIS BOT">
-<meta name="twitter:description" content="Generador de sensibilidad para Free Fire 2026 gratis. Calcula tu sensi perfecta para pegar todo rojo según tu celular, Hz, DPI y tamaño de botón de disparo.">
+<meta name="twitter:description" content="Generador de sensibilidad para Free Fire 2026 gratis. Calcula tu sensi perfecta para pegar todo rojo según tu celular, Hz, DPI y botón de disparo. De 0 a 200.">
 <meta name="twitter:image" content="https://sensisbot.com/icon-512.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SENSIS BOT", "alternateName": ["SENSIS GOOD FF", "Sensis Bot Free Fire"], "url": "https://sensisbot.com/", "applicationCategory": "GameApplication", "operatingSystem": "Android, iOS, Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}, "inLanguage": "es", "description": "Generador de sensibilidad para Free Fire calibrado según tu celular: pantalla, resolución, frecuencia de refresco (Hz) y chip. Calcula general, punto rojo, mira 2X y 4X, francotirador, cámara 360° y botón de disparo, en nivel bajo, medio o alto, con o sin DPI. Herramienta independiente, no afiliada a Garena.", "featureList": ["Sensibilidad de Free Fire para Android y iPhone", "Calibración según Hz, resolución, pantalla y chip del celular", "Niveles de sensibilidad baja, media y alta", "General, punto rojo, mira 2X, mira 4X, francotirador y cámara 360°", "Tamaño del botón de disparo calibrado", "Opción con DPI o sin DPI", "Chat En Vivo con HUDs de 1 a 10 dedos", "Ajuste del botón de disparo y del DPI", "Specs del celular editables si no se encuentran", "Créditos extra al invitar amigos y al unirse al grupo de WhatsApp"], "keywords": "sensibilidad free fire, generador de sensibilidad free fire, mejor sensibilidad free fire, sensibilidad free fire android, sensibilidad free fire iphone, sensibilidad free fire para mi celular, configuración de sensibilidad free fire, sensibilidad headshot free fire, sensibilidad punto rojo free fire, sensibilidad francotirador free fire, dpi free fire, sensis free fire, sensis bot"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿SENSIS BOT es gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Tiene un límite de sensibilidades cada pocas horas y puedes conseguir más créditos desde el menú."}}, {"@type": "Question", "name": "¿Cómo consigo más sensibilidades?", "acceptedAnswer": {"@type": "Answer", "text": "Invitando amigos con tu link (+1 sensi cada 5 horas permanente por cada amigo que entre) o uniéndote al grupo de sensibilidades de WhatsApp (+1 sensi cada 5 horas permanente, una sola vez por usuario)."}}, {"@type": "Question", "name": "¿Hay riesgo de baneo?", "acceptedAnswer": {"@type": "Answer", "text": "SENSIS BOT no modifica el juego ni se conecta a tu cuenta de Free Fire: solo te da números que tú escribes en los ajustes del propio juego. Es una herramienta independiente y no está afiliada a Garena."}}, {"@type": "Question", "name": "¿Sirve para Android y iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, funciona con celulares Android y iPhone."}}, {"@type": "Question", "name": "¿Y si mi celular no aparece?", "acceptedAnswer": {"@type": "Answer", "text": "Si no encuentra los datos exactos de tu modelo, usa un estimado según su gama. Además puedes corregir tú mismo las specs de tu celular con el lápiz y quedan guardadas en tu dispositivo."}}]}</script>
@@ -33,11 +33,41 @@
 // Estrellas de Google: promedio y total REALES de las reseñas públicas (las mismas que se muestran en la portada). Se leen por la API REST de Firestore
 // sin esperar la sesión de Firebase, para que el dato esté en la página enseguida (la lectura de "reviews" es pública en tus reglas).
 (function(){try{
+  /* Reseñas del inicio de sesión: salen al instante desde la copia guardada (si ya entró antes) y se refrescan con esta lectura por REST,
+     que no espera a la sesión de Firebase. app.js comprueba la misma "firma" (data-sig) para no repintar si no cambió nada. */
+  var KEY="sg_rv_cache";
+  function sigOf(l){ return l.map(function(r){ return r.stars+"|"+r.nick+"|"+r.text; }).join("§"); }
+  function bar(v,sm){ var s=document.createElement("span"); s.className="rv-starbar"+(sm?" sm":""); s.style.setProperty("--p",(Math.max(0,Math.min(5,v))/5*100).toFixed(0)+"%");
+    s.setAttribute("role","img"); s.setAttribute("aria-label",v.toFixed(1)+" de 5 estrellas"); s.textContent="★★★★★"; var g=document.createElement("i"); g.textContent="★★★★★"; s.appendChild(g); return s; }
+  function paint(list){
+    var box=document.getElementById("rvLogin"); if(!box||!list||!list.length) return false;
+    var sig=sigOf(list); if(box.dataset.sig===sig&&box.childNodes.length) return true;
+    var av=list.reduce(function(a,r){ return a+r.stars; },0)/list.length;
+    box.textContent=""; box.dataset.sig=sig;
+    var w=document.createElement("div"), head=document.createElement("div"); w.className="rv-login"; head.className="rvl-head";
+    var num=document.createElement("b"); num.textContent=av.toFixed(1);
+    var col=document.createElement("div"), sm=document.createElement("small"); col.className="rvl-col"; sm.textContent=(list.length>=50?"50+":String(list.length))+(list.length===1?" reseña":" reseñas")+" de la comunidad";
+    col.appendChild(bar(av,false)); col.appendChild(sm); head.appendChild(num); head.appendChild(col); w.appendChild(head);
+    var lst=document.createElement("div"); lst.className="rvl-list"; w.appendChild(lst);
+    list.forEach(function(r){
+      var it=document.createElement("div"), tp=document.createElement("div"); it.className="rvl-item"; tp.className="rvl-top";
+      var nk=document.createElement("span"); nk.className="rvl-nick"; nk.textContent=String(r.nick||"Jugador").slice(0,24);
+      tp.appendChild(bar(r.stars,true)); tp.appendChild(nk);
+      var p=document.createElement("p"); p.textContent="“"+r.text+"”"; it.appendChild(tp); it.appendChild(p); lst.appendChild(it);
+    });
+    box.appendChild(w); return true;
+  }
+  window.__sgRvPaint=paint;
+  try{ var c=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(c)&&c.length) window.__sgRvCache=c.filter(function(r){ return r&&r.stars>=1&&r.stars<=5&&typeof r.text==="string"&&r.text; }); }catch(e){}
+  // Estrellas de Google: promedio y total REALES de las reseñas públicas (las mismas que se muestran en la portada). Se leen por la API REST de Firestore
+  // sin esperar la sesión de Firebase, para que el dato esté en la página enseguida (la lectura de "reviews" es pública en tus reglas).
   fetch("https://firestore.googleapis.com/v1/projects/sensis-good-ff-217fd/databases/(default)/documents:runQuery?key=AIzaSyBbQYpPdRH_rVeZmMLwU8vBvIX_9-EBnO8",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({structuredQuery:{from:[{collectionId:"reviews"}],orderBy:[{field:{fieldPath:"ts"},direction:"DESCENDING"}],limit:50}})})
   .then(function(r){return r.json();}).then(function(rows){
-    var st=[]; (rows||[]).forEach(function(x){ var f=x.document&&x.document.fields; if(!f||!f.stars||!f.text) return; var s=parseInt(f.stars.integerValue,10), t=f.text.stringValue; if(s>=1&&s<=5&&typeof t==="string"&&t.length>0) st.push(s); });
+    var st=[], list=[]; (rows||[]).forEach(function(x){ var f=x.document&&x.document.fields; if(!f||!f.stars||!f.text) return; var s=parseInt(f.stars.integerValue,10), t=f.text.stringValue; if(s>=1&&s<=5&&typeof t==="string"&&t.length>0){ st.push(s); list.push({nick:(f.nick&&f.nick.stringValue)||"Jugador",stars:s,text:t}); } });
     if(!st.length) return;
+    try{ localStorage.setItem(KEY,JSON.stringify(list)); }catch(e){}
+    if(!paint(list)) document.addEventListener("DOMContentLoaded",function(){ paint(list); });
     var el=document.querySelector('script[type="application/ld+json"]'), d=JSON.parse(el.textContent);
     d.aggregateRating={"@type":"AggregateRating",ratingValue:Math.round(st.reduce(function(a,b){return a+b;},0)/st.length*10)/10,bestRating:5,worstRating:1,ratingCount:st.length};
     el.textContent=JSON.stringify(d);
@@ -121,12 +151,13 @@ if(p&&/^[a-z]+$/.test(p.theme||"")&&p.theme!=="custom"&&p.theme!=="default")b.cl
     <div id="lgNameBox"><input class="inp" id="lgName" maxlength="20" autocomplete="off" placeholder="Tu nombre de jugador"/><button class="btn-main" id="lgNameBtn">💾 GUARDAR NOMBRE</button><small id="lgNameErr" style="color:#ff6677;font-size:11px;min-height:14px;text-align:center;"></small></div>
     <p style="font-size:10px;color:rgba(160,215,255,0.25);text-align:center;letter-spacing:1px;margin-top:-6px;">Google: límite por cuenta · Sin cuenta: por dispositivo</p>
     <section id="loginCards" aria-label="Qué hace SENSIS BOT">
-      <div class="lc-card"><span class="lc-i" aria-hidden="true">📡</span><h3>Calibrada a tu celular</h3><p>Calcula según los Hz, la resolución y el procesador de tu celular.</p></div>
-      <div class="lc-card"><span class="lc-i" aria-hidden="true">🎯</span><h3>Botón y DPI incluidos</h3><p>Ajusta el tamaño del botón de disparo y funciona con o sin DPI.</p></div>
-      <div class="lc-card"><span class="lc-i" aria-hidden="true">🌐</span><h3>Comunidad En Vivo</h3><p>Comparte y descubre HUDs de 1 a 10 dedos.</p></div>
-      <div class="lc-card"><span class="lc-i" aria-hidden="true">🎁</span><h3>Gratis y con créditos</h3><p>Android y iPhone. Gana más sensis invitando amigos o uniéndote al grupo.</p></div>
+      <div class="lc-card"><span class="lc-i" aria-hidden="true">📡</span><h3>Calibrada a tu celular</h3><p>Busca las specs reales de tu modelo (pantalla, resolución, Hz y procesador) y calcula tu sensi con ellas. Si no las encuentra, estima según la gama y tú puedes corregirlas.</p></div>
+      <div class="lc-card"><span class="lc-i" aria-hidden="true">🎯</span><h3>Botón y DPI incluidos</h3><p>Te da General, punto rojo, mira 2X, 4X, francotirador y cámara 360°, más el tamaño ideal del botón de disparo. Elige nivel baja, media o alta, con o sin DPI.</p></div>
+      <div class="lc-card"><span class="lc-i" aria-hidden="true">🌐</span><h3>Comunidad En Vivo</h3><p>Chat en vivo para compartir y descubrir HUDs de 1 a 10 dedos, y ver las sensis que generan otros jugadores.</p></div>
+      <div class="lc-card"><span class="lc-i" aria-hidden="true">🎁</span><h3>Gratis y con créditos</h3><p>Gratis en Android y iPhone, con varias sensis cada 5 horas. Gana más, permanentes, invitando amigos o uniéndote al grupo de WhatsApp.</p></div>
     </section>
     <div id="rvLogin"></div>
+    <script>try{ if(window.__sgRvPaint&&window.__sgRvCache) window.__sgRvPaint(window.__sgRvCache); }catch(e){}</script>
     <p style="font-size:11px;text-align:center;margin-top:-2px;line-height:1.8;"><a href="/guia-sensibilidad-free-fire.html" style="color:rgba(160,215,255,0.55);">📘 Guía de sensibilidad</a> · <a href="/como-funciona.html" style="color:rgba(160,215,255,0.55);">⚙️ Cómo funciona</a> · <a href="/preguntas-frecuentes.html" style="color:rgba(160,215,255,0.55);">❓ Preguntas frecuentes</a></p>
       <section id="seoInfo" aria-label="Información sobre SENSIS BOT">
       <h3>Generador de sensibilidad para Free Fire 2026 gratis</h3>

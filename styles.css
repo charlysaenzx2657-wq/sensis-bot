@@ -840,11 +840,11 @@ body #myInputArea #sendBtn,body #myInputArea #huAddBtn{width:42px;height:42px;fo
 .mw.gift .bub{border:1px solid rgba(255,194,77,.55)!important;background:rgba(255,194,77,.1)!important;color:#FFE3A3;}
 body.ui-gen #myMsgs .mw.gift{width:100%;margin-top:10px;}body.ui-gen #myMsgs .mw.gift .bub{width:100%;max-width:100%;box-sizing:border-box;}
 /* Tarjetas "qué hace" del login (HTML estático: las leen buscadores e IAs) */
-#loginCards{width:100%;max-width:520px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px;}
-.lc-card{padding:11px 10px;border-radius:16px;border:1px solid rgba(var(--ac-rgb),.22);background:rgba(var(--ac-rgb),.06);text-align:left;}
-.lc-i{display:block;font-size:18px;line-height:1;margin-bottom:5px;}
-#loginCards h3{font-size:11.5px;font-weight:800;color:var(--ac);margin:0 0 3px;letter-spacing:.2px;text-align:left;}
-#loginCards p{font-size:10.5px;line-height:1.45;color:rgba(190,220,255,.72);margin:0;text-align:left;}
+#loginCards{width:100%;max-width:520px;display:grid;grid-template-columns:1fr;gap:8px;margin:2px 0 8px;}
+.lc-card{display:grid;grid-template-columns:26px 1fr;column-gap:10px;align-items:start;padding:11px 12px;border-radius:16px;border:1px solid rgba(var(--ac-rgb),.22);background:rgba(var(--ac-rgb),.06);text-align:left;}
+.lc-i{grid-row:1 / span 2;font-size:20px;line-height:1.1;}
+#loginCards h3{font-size:12px;font-weight:800;color:var(--ac);margin:0 0 3px;letter-spacing:.2px;text-align:left;}
+#loginCards p{font-size:11px;line-height:1.5;color:rgba(190,220,255,.72);margin:0;text-align:left;}
 /* Icono real de WhatsApp y opción "unirme al grupo" */
 .wa-ic{width:18px;height:18px;fill:currentColor;flex:none;margin-right:7px;}
 .wa-big{width:54px;height:54px;fill:#25D366;display:block;margin:6px auto 6px;}

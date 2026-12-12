@@ -21,9 +21,13 @@ async function _feedCall(action,nick,body){
   }catch(e){ console.error("feed:",action,e); return false; }
 }
 
+// Dominio que muestra Google al iniciar sesión ("Ir a ..."). Para que diga sensisbot.com, pon AUTH_DOMAIN_PROPIO="sensisbot.com" SOLO después de:
+// 1) servir /__/auth/handler en sensisbot.com (Firebase Hosting lo hace solo), 2) añadir https://sensisbot.com/__/auth/handler como URI de redireccionamiento
+// y https://sensisbot.com como origen de JavaScript en el cliente OAuth de Google Cloud. Si no, el botón de Google deja de funcionar.
+const AUTH_DOMAIN_PROPIO="sensisbot.com"; // ACTIVO (el Worker de Cloudflare ya reenvía /__/auth/*). Para volver a como estaba antes: ""
 const FB = {
   apiKey:"AIzaSyBbQYpPdRH_rVeZmMLwU8vBvIX_9-EBnO8",
-  authDomain:"sensis-good-ff-217fd.firebaseapp.com",
+  authDomain:(AUTH_DOMAIN_PROPIO&&location.hostname===AUTH_DOMAIN_PROPIO)?AUTH_DOMAIN_PROPIO:"sensis-good-ff-217fd.firebaseapp.com",
   projectId:"sensis-good-ff-217fd",
   storageBucket:"sensis-good-ff-217fd.firebasestorage.app",
   messagingSenderId:"708862120786",
@@ -3603,9 +3607,9 @@ async function _popupsStart(){
   if(!document.body.classList.contains("in-app")){ _pqStarted=false; return; }
   const first=_tutFirstRun; _tutFirstRun=false;
   if(_lsG("sg_wa_followed")!=="1"){ await _modalWait("waModal"); await wait(650); }
-  if(_uFlags.updNews2!==true&&_lsG("sg_upd_news2")!=="1"){ // novedades: créditos por unirse al grupo + todas las reseñas en el login (se muestran UNA vez por usuario)
-    _lsS("sg_upd_news2","1"); _uFlags.updNews2=true; _markUserFlag("updNews2");
-    if(!first){ await _modalWait("updModal"); await wait(650); }
+  if(_uFlags.updNews2!==true&&_lsG("sg_upd_news2")!=="1"){ // novedades: a TODOS los usuarios (también cuentas nuevas), UNA sola vez; se marcan cuando ya las vio, no antes
+    await _modalWait("updModal");
+    _lsS("sg_upd_news2","1"); _uFlags.updNews2=true; _markUserFlag("updNews2"); await wait(650);
   }
   if(!first&&_uFlags.rvAsked!==true&&_lsG("sg_rv_asked")!=="1"){
     let mine=0; try{ mine=await _rvCountMine(); }catch(e){}
@@ -3867,9 +3871,12 @@ function _rvSetLd(av,n){
 async function _rvLoadLogin(){
   const box=_rvEl("rvLogin"); if(!box) return;
   try{
-    const list=await _rvFetch(); box.textContent="";
-    if(!list.length) return;
+    const list=await _rvFetch();
+    if(!list.length){ box.textContent=""; box.dataset.sig=""; return; }
     _rvSetLd(_rvAvg(list),list.length); // las estrellas de Google salen de las MISMAS reseñas públicas que se ven aquí
+    const sig=list.map(r=>r.stars+"|"+(r.nick||"Jugador")+"|"+r.text).join("§"); // misma firma que el pintado temprano de index.html: si no cambió nada, no se repinta
+    if(box.dataset.sig===sig&&box.childNodes.length) return;
+    box.textContent=""; box.dataset.sig=sig;
     const av=_rvAvg(list), w=document.createElement("div"); w.className="rv-login";
     const head=document.createElement("div"); head.className="rvl-head";
     const num=document.createElement("b"); num.textContent=av.toFixed(1);
@@ -3886,7 +3893,7 @@ async function _rvLoadLogin(){
     box.appendChild(w);
   }catch(e){ /* sin permiso o sin red: la franja simplemente no aparece */ }
 }
-setTimeout(_rvLoadLogin,1800); setTimeout(()=>{ const bx=_rvEl("rvLogin"); if(bx&&!bx.childNodes.length) _rvLoadLogin(); },6000);
+setTimeout(_rvLoadLogin,300); setTimeout(()=>{ const bx=_rvEl("rvLogin"); if(bx&&!bx.childNodes.length) _rvLoadLogin(); },6000);
 
 function _rvStatus(t,ok){ const s=_rvEl("rvStatus"); s.textContent=t; s.style.color=ok?"#3DFF8F":"#FF5566"; }
 function _rvPaintStars(){ _rvEl("rvStars").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.s<=_rvStar)); }

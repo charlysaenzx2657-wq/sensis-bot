@@ -3630,32 +3630,32 @@ document.getElementById("waCloseX").addEventListener("click",()=>{
   document.getElementById("waModal").classList.remove("show");
   if(_waTimerId){ clearInterval(_waTimerId); _waTimerId=null; }
 });
-// ── CRÉDITO POR UNIRSE AL GRUPO: +1 sensi/5h PERMANENTE, UNA sola vez por usuario ──
-// Candado doble: documento "groupBonus/{nick}" (uno por usuario, imposible cobrarlo dos veces) + bandera "waGroupCredit" en el usuario. Un solo lote atómico.
-// WhatsApp no avisa si de verdad entraste: el crédito se da tras abrir el link y esperar 3 s (igual que antes con el aviso del canal).
-const _waGroupDone=()=>_uFlags.waGroupCredit===true||_lsG("sg_wa_group_credit")==="1";
+// ── CRÉDITO POR UNIRSE AL GRUPO: +1 sensi/5h PERMANENTE, UNA sola vez por cuenta ──
+// Diseño simple: se crea UN solo documento "groupBonus/{uid}" (el candado). No se toca el documento del usuario: las reglas suman +1 al límite
+// de quien tenga ese documento (genAllowed) y aquí el límite efectivo = límite base + 1 si existe. WhatsApp no avisa si de verdad entraste:
+// el crédito se da tras abrir el link y esperar 3 s (igual que antes con el aviso del canal).
+let _gbOn=false; // ¿esta cuenta ya tiene el crédito del grupo? (la verdad la dice el documento groupBonus/{uid})
+const _waGroupDone=()=>_gbOn||_lsG("sg_wa_group_credit")==="1";
 function _waGroupRefresh(){
   const b=document.getElementById("waGroupBtn"), t=document.getElementById("waGroupBtnT"), s=document.getElementById("waGroupStatus"); if(!b) return;
   if(_waGroupDone()){ b.disabled=true; b.style.opacity="0.55"; t.textContent="✅ CRÉDITO YA RECLAMADO"; s.textContent="Tu +1 sensi/5h permanente ya está activo."; }
   else{ b.disabled=false; b.style.opacity="1"; t.textContent="UNIRME AL GRUPO"; s.textContent=""; }
 }
 async function _waGroupClaim(btn,statusEl,onEnd){
-  if(!nickname||btn.dataset.busy==="1") return;
+  const uid=auth.currentUser&&auth.currentUser.uid;
+  if(!nickname||!uid||btn.dataset.busy==="1") return;
   if(_waGroupDone()){ window.open(WA_LINK,"_blank"); statusEl.textContent="✅ Ya reclamaste este crédito antes."; _waGroupRefresh(); if(onEnd) onEnd(); return; }
   btn.dataset.busy="1"; btn.disabled=true; btn.style.opacity="0.6"; window.open(WA_LINK,"_blank");
   if(_waTimerId) clearInterval(_waTimerId);
   let left=3; statusEl.textContent="⏳ Espera "+left+"s (tiempo de unirte al grupo)...";
   await new Promise(res=>{ _waTimerId=setInterval(()=>{ left--; if(left>0) statusEl.textContent="⏳ Espera "+left+"s (tiempo de unirte al grupo)..."; else{ clearInterval(_waTimerId); _waTimerId=null; res(); } },1000); });
   try{
-    const lockRef=doc(db,"groupBonus",nickname), uRef=doc(db,_C.u(),nickname);
-    const lk=await getDoc(lockRef).catch(e=>{ e._paso="leer-candado"; throw e; }), us=await getDoc(uRef).catch(e=>{ e._paso="leer-usuario"; throw e; }); const ud=us.exists()?us.data():{};
-    if(lk.exists()||ud.waGroupCredit===true){ _lsS("sg_wa_group_credit","1"); _uFlags.waGroupCredit=true; statusEl.textContent="✅ Ya reclamaste este crédito antes."; }
-    else{
-      const cur=(typeof ud.maxOverride==="number")?ud.maxOverride:MAX_DEF, nuevo=cur+1, wb=writeBatch(db);
-      wb.set(lockRef,{nick:nickname,ts:serverTimestamp()}); wb.set(uRef,{maxOverride:nuevo,waGroupCredit:true},{merge:true}); await wb.commit().catch(e=>{ e._paso="guardar"; throw e; });
-      myMax=nuevo; updateCounter(); _lsS("sg_wa_group_credit","1"); _uFlags.waGroupCredit=true;
-      statusEl.textContent="🎉 ¡Listo! Ganaste +1 sensi/5h PERMANENTE. Tu límite ahora es "+nuevo+".";
-    }
+    const lockRef=doc(db,"groupBonus",uid);
+    const lk=await getDoc(lockRef).catch(e=>{ e._paso="leer-candado"; throw e; });
+    if(!lk.exists()) await setDoc(lockRef,{nick:nickname,ts:serverTimestamp()}).catch(e=>{ e._paso="guardar"; throw e; });
+    if(!_gbOn){ _gbOn=true; myMax+=1; updateCounter(); } // el límite efectivo sube 1 (una sola vez: _gbOn lo impide)
+    _lsS("sg_wa_group_credit","1");
+    statusEl.textContent=lk.exists()?"✅ Ya reclamaste este crédito antes.":"🎉 ¡Listo! Ganaste +1 sensi/5h PERMANENTE. Tu límite ahora es "+myMax+".";
   }catch(e){ console.error("crédito del grupo:",e); statusEl.textContent="⚠️ No se pudo acreditar ahora ("+((e&&(e.code||e.message))||"error").toString().slice(0,60)+" · "+((e&&e._paso)||"?")+"). Intenta de nuevo en un momento."; btn.dataset.busy=""; btn.disabled=false; btn.style.opacity="1"; return; }
   btn.dataset.busy=""; _waGroupRefresh(); if(onEnd) onEnd();
 }
@@ -5000,7 +5000,8 @@ async function entrar(googleUID=null){
   // Límite diario: SIEMPRE por ID (UID de Google o fingerprint del dispositivo),
   // nunca por el nombre. Así, si cambiás de nombre o volvés a entrar con un
   // nombre anterior, tu límite personalizado no se pierde ni se resetea.
-  myMax=(_udForMax && typeof _udForMax.maxOverride==="number")?_udForMax.maxOverride:MAX_DEF;
+  try{ _gbOn=(await getDoc(doc(db,"groupBonus",auth.currentUser.uid))).exists(); }catch(e){ _gbOn=false; } // crédito único del grupo de WhatsApp
+  myMax=((_udForMax && typeof _udForMax.maxOverride==="number")?_udForMax.maxOverride:MAX_DEF)+(_gbOn?1:0);
 
   // ID de encuentro: código corto de 6 dígitos numéricos para que un admin
   // pueda ubicar al usuario fácilmente. Se guarda SOLO en Firestore (ligado
@@ -5161,11 +5162,12 @@ async function entrar(googleUID=null){
       addMsg("bot","✅ Tu cuenta fue reactivada por el administrador.");
     }
     if(ud.maxOverride!==null&&ud.maxOverride!==undefined){
-      if(!_firstUserSnap&&ud.maxOverride!==myMax){
-        myMax=ud.maxOverride; updateCounter();
+      const _mo=ud.maxOverride+(_gbOn?1:0); // + el crédito permanente del grupo, si lo tiene
+      if(!_firstUserSnap&&_mo!==myMax){
+        myMax=_mo; updateCounter();
         addMsg("bot","⚙️ El admin cambió tu límite a "+myMax+" sensis/5h.");
       } else {
-        myMax=ud.maxOverride; updateCounter();
+        myMax=_mo; updateCounter();
       }
     }
     _firstUserSnap=false;

@@ -707,8 +707,10 @@ function _deviceKey(marca,modelo){
 // ── Specs EDITABLES por el usuario (solo cuando salió el estimado por gama) ──
 // Si no se encontraron las specs reales, el cuadro de specs muestra un lápiz ✏️: el usuario corrige pantalla, Hz, resolución y chip.
 // Se guardan en localStorage (por modelo) y, desde entonces, ese modelo usa SUS datos en vez del estimado. Nunca se guarda nada de modelos con datos reales.
-// Además, UNA VEZ POR DÍA (el día local del dispositivo) se le REGALA una sensi recalculada con sus datos (no gasta límite, no va al feed). Ningún texto dice cuándo vuelve el regalo.
+// Además, UNA VEZ POR DÍA (el día local del dispositivo) se le REGALA una sensi recalculada con sus datos (no gasta límite; sí se publica en el feed). Ningún texto dice cuándo vuelve el regalo.
 const _SPEC_EDIT_KEY="sg_spec_edits";
+const GIFT_AZAR=0.065; // probabilidad de que una sensi normal sea REGALADA al azar (6.5 % = punto medio entre el 5 y el 8 %). Cámbialo aquí.
+function _giftRoll(){ return Math.random()<GIFT_AZAR; }
 let _giftNow=false; // one-shot: la próxima generación es el regalo (la consume onBtn)
 function _specEditsGet(){ try{ const o=JSON.parse(localStorage.getItem(_SPEC_EDIT_KEY)); return (o&&typeof o==="object"&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
 function _specEditGet(marca,modelo){
@@ -976,7 +978,7 @@ function _dpiFabrica(sp){
 function genSensiMejorado(marca,modelo,nivel,dpi,dpiUser){
   const grp=_grp(marca),iP=(grp==="E"),p=P[grp];
   // ── Ventana de la General según el nivel (banda del nivel ∩ límites del grupo) ──
-  const BANDA={baja:[145,158],media:[159,174],alta:[176,200]},BANDA_I={baja:[89,120],media:[121,169],alta:[172,200]};
+  const BANDA={baja:[145,158],media:[159,171],alta:[176,200]},BANDA_I={baja:[89,120],media:[121,169],alta:[172,200]};
   const bd=(iP?BANDA_I:BANDA)[nivel]||(iP?BANDA_I:BANDA).media;
   // Rango permitido = banda del nivel ∩ límite del grupo. Si no se cruzan (p. ej. grupo V con mínimo 162 y nivel baja 145-158), manda el límite del grupo.
   let aLo=iP?bd[0]:Math.max(p.genMin,bd[0]),aHi=iP?bd[1]:Math.min(p.genMax,bd[1]);
@@ -1147,7 +1149,7 @@ function _generalPorViaje(sp,nivel,iP){
 function genSensiMejorado2(marca,modelo,nivel,dpi,dpiUser){
   const grp=_grp(marca),iP=(grp==="E"),p=P[grp];
   // ── Ventana de la General según el nivel (banda del nivel ∩ límites del grupo) ──
-  const BANDA={baja:[145,158],media:[159,174],alta:[176,200]},BANDA_I={baja:[89,120],media:[121,169],alta:[172,200]};
+  const BANDA={baja:[145,158],media:[159,171],alta:[176,200]},BANDA_I={baja:[89,120],media:[121,169],alta:[172,200]};
   const bd=(iP?BANDA_I:BANDA)[nivel]||(iP?BANDA_I:BANDA).media;
   // Rango permitido = banda del nivel ∩ límite del grupo. Si no se cruzan (p. ej. grupo V con mínimo 162 y nivel baja 145-158), manda el límite del grupo.
   // En esta lógica el tope por grupo (p.genMax) ya no limita: en alta la General puede llegar a 185–199 en todas las marcas (200 no, porque el Punto Rojo siempre debe quedar por encima).
@@ -3255,12 +3257,13 @@ function onBtn(lbl,bd,silent){
     data.dpi=lbl.includes("Sí"); if(!silent) addMsg("user",lbl); // silent: al "generar otra" no se manda ningún mensaje
     setTimeout(async()=>{
       let _p="inicio"; // paso en curso: si algo falla, la consola dice cuál fue
-      const _gift=_giftNow; _giftNow=false; // regalo por specs corregidas: no gasta límite, no consume premium y no se publica en el feed
+      const _gift=_giftNow; _giftNow=false; // regalo por specs corregidas: no gasta límite ni consume el premium pendiente; sí se publica en el feed
       try{
         // doble check servidor
         _p="leer-contador"; const srv=await getServerCount(nickname);
         if(!_gift&&srv>=_effectiveMax()){ addMsg("bot","⛔ Ya usaste tus sensis de esta ronda.\n\nSe restablecen en "+_winLeft()+". ☠️⚡"); return; }
         const isPremiumGen=!_gift&&_premiumPending; if(isPremiumGen) _setPremiumPending(false); // one-shot: se consume sí o sí, se publique o no
+      const _lucky=!_gift&&!isPremiumGen&&_giftRoll(); // regalo AL AZAR: no gasta límite (el dado no se tira en la regalada por specs ni en la premium; y solo se llega aquí si todavía te quedaban sensis)
         // Si es la primera vez que se genera con este modelo exacto, esto
         // consulta specs reales (ver DEPLOY.md) antes de calibrar — con
         // timeout corto para que nunca trabe la generación si la Cloud
@@ -3269,7 +3272,7 @@ function onBtn(lbl,bd,silent){
         await _lookupDeviceSpecs(data.marca,data.modelo).catch(()=>{});
         await _ck.finish(); _lastSpecsRes=_specsCount(data.marca,data.modelo); // para el aviso de specs del generador
         const r=genSensiMejorado2(data.marca,data.modelo,data.nivel,data.dpi); // motor oficial (genSensiMejorado ya no se usa)
-        _p="sumar-contador"; if(!_gift) myCount=await incServerCount(nickname); updateCounter(); _rvMarkGen(); _p="mostrar";
+        _p="sumar-contador"; if(!_gift&&!_lucky) myCount=await incServerCount(nickname); updateCounter(); _rvMarkGen(); _p="mostrar";
         const hs=r.hs==="full"?"🎯 HEADSHOT CONFIG":r.hs==="mid"?"⚡ HEADSHOT MID":"";
         const dL=r.dpi?"\n🔵 DPI: "+r.dpi:"";
         const premL=isPremiumGen?"\n✨ PREMIUM (privada, no va al feed)":"";
@@ -3285,9 +3288,10 @@ function onBtn(lbl,bd,silent){
           onBtn(data.dpi?"✅ Sí, con DPI":"❌ Sin DPI",document.createElement("div"),true);
         }});
         if(_gift) addMsg("bot","🎁 Esta sensi fue regalada.\n\nMotivo: no encontramos las specs reales de tu celular y la primera salió con un estimado por gama. Como corregiste tus datos, te regalamos esta sensi recalculada con ellos: no se descontó de tu límite. Tus specs quedaron guardadas en este dispositivo.",{gift:1});
-        if(_gift) await _mq; // el regalo no espera al feed: se aguarda a que salgan la sensi y el aviso antes de dar el flujo por terminado (si no, el generador borraba el cuadro de specs)
+        if(_lucky) addMsg("bot","🎁 Esta sensi fue regalada.\n\nMotivo: ¡te tocó suerte! De vez en cuando regalamos sensis al azar, y esta no se descontó de tu límite.",{gift:1}); // sin etiqueta en el feed: se publica como cualquier otra
+        if(_gift||_lucky) await _mq; // el regalo no espera al feed: se aguarda a que salgan la sensi y el aviso antes de dar el flujo por terminado (si no, el generador borraba el cuadro de specs)
         const _uRef=doc(db,_C.u(),nickname);
-        if(!isPremiumGen&&!_gift){
+        if(!isPremiumGen){ // la sensi regalada también se publica en el feed
           const uSnap2=await getDoc(_uRef).catch(()=>null);
           const isCreator=uSnap2&&uSnap2.exists()&&uSnap2.data().creatorVerified===true;
           // Migrado a Supabase: las sensibilidades publicadas al feed ya no van a Firestore
@@ -3652,7 +3656,7 @@ async function _waGroupClaim(btn,statusEl,onEnd){
       myMax=nuevo; updateCounter(); _lsS("sg_wa_group_credit","1"); _uFlags.waGroupCredit=true;
       statusEl.textContent="🎉 ¡Listo! Ganaste +1 sensi/5h PERMANENTE. Tu límite ahora es "+nuevo+".";
     }
-  }catch(e){ console.error("crédito del grupo:",e); statusEl.textContent="⚠️ No se pudo acreditar ahora. Intenta de nuevo en un momento."; btn.dataset.busy=""; btn.disabled=false; btn.style.opacity="1"; return; }
+  }catch(e){ console.error("crédito del grupo:",e); statusEl.textContent="⚠️ No se pudo acreditar ahora ("+((e&&(e.code||e.message))||"error").toString().slice(0,60)+"). Intenta de nuevo en un momento."; btn.dataset.busy=""; btn.disabled=false; btn.style.opacity="1"; return; }
   btn.dataset.busy=""; _waGroupRefresh(); if(onEnd) onEnd();
 }
 document.getElementById("waJoinBtn").addEventListener("click",function(){

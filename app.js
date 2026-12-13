@@ -3648,15 +3648,15 @@ async function _waGroupClaim(btn,statusEl,onEnd){
   await new Promise(res=>{ _waTimerId=setInterval(()=>{ left--; if(left>0) statusEl.textContent="⏳ Espera "+left+"s (tiempo de unirte al grupo)..."; else{ clearInterval(_waTimerId); _waTimerId=null; res(); } },1000); });
   try{
     const lockRef=doc(db,"groupBonus",nickname), uRef=doc(db,_C.u(),nickname);
-    const [lk,us]=await Promise.all([getDoc(lockRef),getDoc(uRef)]); const ud=us.exists()?us.data():{};
+    const lk=await getDoc(lockRef).catch(e=>{ e._paso="leer-candado"; throw e; }), us=await getDoc(uRef).catch(e=>{ e._paso="leer-usuario"; throw e; }); const ud=us.exists()?us.data():{};
     if(lk.exists()||ud.waGroupCredit===true){ _lsS("sg_wa_group_credit","1"); _uFlags.waGroupCredit=true; statusEl.textContent="✅ Ya reclamaste este crédito antes."; }
     else{
       const cur=(typeof ud.maxOverride==="number")?ud.maxOverride:MAX_DEF, nuevo=cur+1, wb=writeBatch(db);
-      wb.set(lockRef,{nick:nickname,ts:serverTimestamp()}); wb.set(uRef,{maxOverride:nuevo,waGroupCredit:true},{merge:true}); await wb.commit();
+      wb.set(lockRef,{nick:nickname,ts:serverTimestamp()}); wb.set(uRef,{maxOverride:nuevo,waGroupCredit:true},{merge:true}); await wb.commit().catch(e=>{ e._paso="guardar"; throw e; });
       myMax=nuevo; updateCounter(); _lsS("sg_wa_group_credit","1"); _uFlags.waGroupCredit=true;
       statusEl.textContent="🎉 ¡Listo! Ganaste +1 sensi/5h PERMANENTE. Tu límite ahora es "+nuevo+".";
     }
-  }catch(e){ console.error("crédito del grupo:",e); statusEl.textContent="⚠️ No se pudo acreditar ahora ("+((e&&(e.code||e.message))||"error").toString().slice(0,60)+"). Intenta de nuevo en un momento."; btn.dataset.busy=""; btn.disabled=false; btn.style.opacity="1"; return; }
+  }catch(e){ console.error("crédito del grupo:",e); statusEl.textContent="⚠️ No se pudo acreditar ahora ("+((e&&(e.code||e.message))||"error").toString().slice(0,60)+" · "+((e&&e._paso)||"?")+"). Intenta de nuevo en un momento."; btn.dataset.busy=""; btn.disabled=false; btn.style.opacity="1"; return; }
   btn.dataset.busy=""; _waGroupRefresh(); if(onEnd) onEnd();
 }
 document.getElementById("waJoinBtn").addEventListener("click",function(){

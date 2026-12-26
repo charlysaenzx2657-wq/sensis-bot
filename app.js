@@ -91,6 +91,31 @@ const _C={f:()=>_xd("ODEsOTMsOTIsOTQ=",0x37),u:()=>_xd("NjYsNzUsNzYsOTEsNzMsODUs
 function _hsh(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*0x01000193)>>>0;}return h.toString(36);}
 function _signUID(u){return _xe(_hsh(u)+"_"+u.slice(-4),0x2A);}
 function _verifyUID(s,u){try{const d=_xd(s,0x2A);return d.endsWith("_"+u.slice(-4));}catch{return false;}}
+// ── Seguridad: todo dato de otro usuario pasa por estos helpers antes de entrar al HTML ──
+function _h(v){ return String(v??"").replace(/[&<>"'`]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;"}[c])); }
+function _safeUrl(v){ const s=String(v??"").trim(); return /^https?:\/\//i.test(s)?s:"#"; }
+function _safeImg(v){ const s=String(v??""); return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s)||/^https:\/\/[^\s"'()<>\\]+$/.test(s)?s:""; }
+function _nameOk(n){ return !/[<>"&'`]/.test(n); }
+// Envía al feed y marca lastChatTs en el mismo lote (las reglas exigen 2 s entre mensajes).
+// Los envíos se hacen en cola: si el anterior fue hace menos de 2 s, se espera en vez de fallar.
+let _postQueue=Promise.resolve(), _postAt=0;
+function _feedPost(data){
+  const p=_postQueue.then(async()=>{
+    const wait=_postAt+2200-Date.now();
+    if(wait>0) await new Promise(r=>setTimeout(r,wait));
+    await _feedWrite(data);
+    _postAt=Date.now();
+  });
+  _postQueue=p.catch(()=>{});
+  return p;
+}
+function _feedWrite(data){
+  const b=writeBatch(db);
+  const r=doc(collection(db,_C.f()));
+  b.set(r,data);
+  b.update(doc(db,_C.u(),nickname),{lastChatTs:serverTimestamp(),lastChatId:r.id});
+  return b.commit();
+}
 const EMOJIS=["☠️","⚡","⚙️","📂","🎁","🤫","📲","🔥","😱","🫡","👹","👺","👋","👍"];
 const NL={baja:"🟢 BAJA",media:"🔵 MEDIA",alta:"🔴 ALTA"};
 
@@ -2228,7 +2253,7 @@ function _renderRankingList(rows,field,emoji,label){
   el.innerHTML=rows.map((d,i)=>{
     const u=d.data();
     const pos=medals[i]||("#"+(i+1));
-    const avatarStyle=u.avatar?`background-image:url(${u.avatar});background-size:cover;background-position:center;`:"";
+    const avatarStyle=_safeImg(u.avatar)?`background-image:url(${_h(_safeImg(u.avatar))});background-size:cover;background-position:center;`:"";
     const mine=u.nickname===nickname?"border-color:var(--ac)!important;":"";
     // Antes se comparaba d.id (que es el NICKNAME, así están guardados los
     // docs de usuario) contra el set de UIDs -> nunca podía coincidir por
@@ -2241,8 +2266,8 @@ function _renderRankingList(rows,field,emoji,label){
     return `<div style="display:flex;align-items:center;gap:10px;background:color-mix(in srgb, var(--ac) 8%, #04070f);border:1px solid rgba(255,255,255,0.08);${mine}border-radius:16px;padding:8px 12px;">
       <span style="font-size:15px;width:26px;text-align:center;flex-shrink:0;">${pos}</span>
       <span style="width:30px;height:30px;border-radius:50%;background:#0a1420;${avatarStyle}flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;">${u.avatar?"":"👤"}</span>
-      <span style="flex:1;display:flex;align-items:center;font-size:12px;font-weight:700;color:#E4F2FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${u.nickname||"?"}${creatorBadgeHtml}</span>
-      <span style="font-size:12px;font-weight:900;color:var(--ac);flex-shrink:0;">${emoji} ${u[field]||0}</span>
+      <span style="flex:1;display:flex;align-items:center;font-size:12px;font-weight:700;color:#E4F2FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_h(u.nickname||"?")}${creatorBadgeHtml}</span>
+      <span style="font-size:12px;font-weight:900;color:var(--ac);flex-shrink:0;">${emoji} ${Number(u[field])||0}</span>
     </div>`;
   }).join("");
 }
@@ -2280,7 +2305,7 @@ document.getElementById("rankingCloseX").addEventListener("click",()=>{
 document.getElementById("creditsBtn").addEventListener("click",()=>{
   const link=location.origin+location.pathname+"?ref="+encodeURIComponent(nickname);
   document.getElementById("referralLinkIn").value=link;
-  document.getElementById("creditsModal").classList.add("show"); _waGroupRefresh();
+  document.getElementById("creditsModal").classList.add("show"); _waGroupRefresh(); _waGroupSync();
 });
 document.getElementById("creditsCloseX").addEventListener("click",()=>{
   document.getElementById("creditsModal").classList.remove("show");
@@ -2333,13 +2358,13 @@ async function _openPublicProfile(nick){
       return;
     }
     const u=snap.data();
-    const streak=u.streak||0;
+    const streak=Math.floor(Number(u.streak))||0;
     document.getElementById("viewProfileStreak").innerHTML='<i class="racha-ico"></i> '+streak+" día"+(streak!==1?"s":"");
     document.getElementById("viewProfileBio").textContent=u.bio||"";
     document.getElementById("viewProfileTotalSensi").textContent=u.totalSensi||0;
     document.getElementById("viewProfileStreakNum").textContent=streak;
-    if(u.avatar){ document.getElementById("viewProfileAvatarPreview").style.backgroundImage=`url(${u.avatar})`; document.getElementById("viewProfileAvatarPreview").textContent=""; }
-    if(u.banner){ document.getElementById("viewProfileBannerPreview").style.backgroundImage=`url(${u.banner})`; }
+    if(_safeImg(u.avatar)){ document.getElementById("viewProfileAvatarPreview").style.backgroundImage=`url("${_safeImg(u.avatar)}")`; document.getElementById("viewProfileAvatarPreview").textContent=""; }
+    if(_safeImg(u.banner)){ document.getElementById("viewProfileBannerPreview").style.backgroundImage=`url("${_safeImg(u.banner)}")`; }
   }catch(e){
     console.error("No se pudo cargar el perfil público:",e);
     document.getElementById("viewProfileStreak").textContent="No se pudo cargar el perfil.";
@@ -2761,7 +2786,7 @@ async function reaccionar(docId,emoji){
 // Insignia de racha: solo se muestra a partir de 10 días seguidos entrando,
 // para que sea un logro visible y no un dato molesto desde el día 1.
 function _streakBadgeHtml(item){
-  const s=item.streak||0;
+  const s=Math.floor(Number(item.streak))||0;
   if(s<10) return "";
   return `<span style="font-size:10px;font-weight:900;color:#FF8844;margin-left:5px;"><i class="racha-ico"></i>${s}</span>`;
 }
@@ -2790,7 +2815,7 @@ function buildFI(id,item){
     const creatorBadgeHtml=_isVerifiedCreator(item)?"<img src='"+CREATOR_BADGE_IMG+"' class='verified-badge' style='width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-left:4px;' title='Creador Verificado'/>":"";
     const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
     const deviceLine=(item.marca||item.modelo)?`<div class='fi-device'>📱 ${esc(item.marca||"")} ${esc(item.modelo||"")}</div>`:"";
-    const fingersLine=item.fingers?`<div style="font-size:10px;color:rgba(160,215,255,0.6);margin-top:2px;">✋ ${item.fingers} dedo${item.fingers==1?"":"s"}</div>`:"";
+    const fingersLine=item.fingers?`<div style="font-size:10px;color:rgba(160,215,255,0.6);margin-top:2px;">✋ ${_h(item.fingers)} dedo${item.fingers==1?"":"s"}</div>`:"";
     el.innerHTML=`<div class='fi-head'><span class='fi-user'>🖼️ <span class="fi-nick" data-nick="${esc(item.nickname||"User")}">${esc(item.nickname||"User")}</span>${creatorBadgeHtml}${_streakBadgeHtml(item)}</span><span class='fi-time'>${t}</span></div>${deviceLine}${fingersLine}<div class='fi-hud-code' data-code="${esc(item.code||"")}">${esc(item.code||"")}</div><div class='fi-hint'>toca el código para copiarlo</div><div class='fi-reactions'>${_likeButtonHtml(id,item)}</div>`;
     el.querySelector(".fi-hud-code").addEventListener("click",e=>{
       const code=e.currentTarget.dataset.code;
@@ -2802,14 +2827,14 @@ function buildFI(id,item){
   const t=item.ts?.toDate?new Date(item.ts.toDate()).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}):"-";
   const nc=item.nivel==="baja"?"nb-baja":item.nivel==="media"?"nb-media":"nb-alta";
   const hl=item.hs==="full"?"🎯 HS":item.hs==="mid"?"⚡ MID":"";
-  const dL=item.dpi?"\n🔵 DPI: "+item.dpi:"";
+  const dL=item.dpi?"\n🔵 DPI: "+_h(item.dpi):"";
   const reactions=item.reactions||{};
-  const chips=Object.entries(reactions).filter(([,u])=>Object.keys(u).length>0).map(([em,u])=>{
+  const chips=Object.entries(reactions).filter(([em,u])=>(em==="❤️"||EMOJIS.includes(em))&&u&&Object.keys(u).length>0).map(([em,u])=>{
     const cnt=Object.keys(u).length; const mine=u[nickname]?"mine":"";
     return`<span class='r-chip ${mine}' data-e='${em}' data-id='${id}'>${em}<span class='rc'>${cnt}</span></span>`;
   }).join("");
   const creatorBadgeHtml=_isVerifiedCreator(item)?"<img src='"+CREATOR_BADGE_IMG+"' class='verified-badge' style='width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-left:4px;' title='Creador Verificado'/>":"";
-  el.innerHTML=`<div class='fi-head'><span class='fi-user'>☠️ <span class="fi-nick" data-nick="${item.nickname||"User"}">${item.nickname||"User"}</span>${creatorBadgeHtml}${_streakBadgeHtml(item)}</span><span class='fi-time'>${t}</span></div><div class='fi-device'>📱 ${item.marca} ${item.modelo}</div><span class='nivel-badge ${nc}'>${NL[item.nivel]||""} ${hl}</span><div class='fi-result'>🎮 General: ${item.general}\n🔴 Mira Rojo: ${item.rojo}\n🔭 Mira 2X: ${item.x2}\n🔬 Mira 4X: ${item.x4}\n🏹 Francotirador: ${item.franco}\n📷 Cámara 360°: ${item.camara}\n🕹️ Botón Disparo: ${item.boton}${dL}</div><div class='fi-reactions'>${_likeButtonHtml(id,item)}${chips}</div><div class='fi-hint'>mantén presionado para más reacciones</div>`;
+  el.innerHTML=`<div class='fi-head'><span class='fi-user'>☠️ <span class="fi-nick" data-nick="${_h(item.nickname||"User")}">${_h(item.nickname||"User")}</span>${creatorBadgeHtml}${_streakBadgeHtml(item)}</span><span class='fi-time'>${t}</span></div><div class='fi-device'>📱 ${_h(item.marca)} ${_h(item.modelo)}</div><span class='nivel-badge ${nc}'>${NL[item.nivel]||""} ${hl}</span><div class='fi-result'>🎮 General: ${_h(item.general)}\n🔴 Mira Rojo: ${_h(item.rojo)}\n🔭 Mira 2X: ${_h(item.x2)}\n🔬 Mira 4X: ${_h(item.x4)}\n🏹 Francotirador: ${_h(item.franco)}\n📷 Cámara 360°: ${_h(item.camara)}\n🕹️ Botón Disparo: ${_h(item.boton)}${dL}</div><div class='fi-reactions'>${_likeButtonHtml(id,item)}${chips}</div><div class='fi-hint'>mantén presionado para más reacciones</div>`;
   let pt,mv=false;
   el.addEventListener("touchstart",e=>{ mv=false; pt=setTimeout(()=>{ if(!mv)showPicker(id,e.touches[0].clientX,e.touches[0].clientY); },600); },{passive:true});
   el.addEventListener("touchmove",()=>{ mv=true; clearTimeout(pt); },{passive:true});
@@ -3020,7 +3045,7 @@ document.getElementById("hudPublishBtn").addEventListener("click",async()=>{
     const _uRef=doc(db,_C.u(),nickname);
     const uSnap=await getDoc(_uRef).catch(()=>null);
     const isCreator=uSnap&&uSnap.exists()&&uSnap.data().creatorVerified===true;
-    await addDoc(collection(db,_C.f()),{type:"hud",nickname,uid:auth.currentUser.uid,code:codeRaw,fingers,creatorVerified:isCreator,streak:window._myStreak||0,ts:serverTimestamp()});
+    await _feedPost({type:"hud",nickname,uid:auth.currentUser.uid,code:codeRaw,fingers,creatorVerified:isCreator,streak:window._myStreak||0,ts:serverTimestamp()});
     statusEl.style.color="#3DFF8F"; statusEl.textContent="✅ ¡HUD publicado!";
     setTimeout(()=>{ document.getElementById("hudModal").classList.remove("show"); },700);
   }catch(e){
@@ -3337,7 +3362,7 @@ let _lastFeedMsgTs=0;
 async function handleFeedSend(){
   const inp=document.getElementById("feedInput"); const raw=inp.value.trim(); if(!raw)return;
   const now=Date.now();
-  if(now-_lastFeedMsgTs<1500) return; // anti-spam básico
+  if(now-_lastFeedMsgTs<2200) return; // anti-spam básico
   _lastFeedMsgTs=now;
   inp.value="";
   const text=censurarTexto(raw).slice(0,300);
@@ -3345,7 +3370,7 @@ async function handleFeedSend(){
     const _uRef=doc(db,_C.u(),nickname);
     const uSnap2=await getDoc(_uRef).catch(()=>null);
     const isCreator=uSnap2&&uSnap2.exists()&&uSnap2.data().creatorVerified===true;
-    await addDoc(collection(db,_C.f()),{type:"chat",nickname,uid:auth.currentUser.uid,text,creatorVerified:isCreator,streak:window._myStreak||0,ts:serverTimestamp()});
+    await _feedPost({type:"chat",nickname,uid:auth.currentUser.uid,text,creatorVerified:isCreator,streak:window._myStreak||0,ts:serverTimestamp()});
   }catch(e){ console.error("No se pudo enviar el mensaje:",e); }
 }
 
@@ -3634,8 +3659,16 @@ document.getElementById("waCloseX").addEventListener("click",()=>{
 // Diseño simple: se crea UN solo documento "groupBonus/{uid}" (el candado). No se toca el documento del usuario: las reglas suman +1 al límite
 // de quien tenga ese documento (genAllowed) y aquí el límite efectivo = límite base + 1 si existe. WhatsApp no avisa si de verdad entraste:
 // el crédito se da tras abrir el link y esperar 3 s (igual que antes con el aviso del canal).
+const SG_BUILD="20261213c"; // versión de este código: sale en la ventana de créditos para comprobar qué versión corre cada aparato (cámbiala junto con ?v= del index.html)
+let _gbErr=""; // último error al leer el candado (para el diagnóstico)
 let _gbOn=false; // ¿esta cuenta ya tiene el crédito del grupo? (la verdad la dice el documento groupBonus/{uid})
 const _waGroupDone=()=>_gbOn||_lsG("sg_wa_group_credit")==="1";
+// Al abrir Créditos se vuelve a leer el candado: si lo reclamaste en OTRO aparato, este se entera sin tener que salir y entrar.
+async function _waGroupSync(){
+  try{ const uid=auth.currentUser&&auth.currentUser.uid; if(uid){ const ex=(await getDoc(doc(db,"groupBonus",uid))).exists(); _gbErr=""; if(ex&&!_gbOn){ _gbOn=true; myMax+=1; updateCounter(); } } }
+  catch(e){ _gbErr=(e&&e.code)||"error"; }
+  _waGroupRefresh();
+}
 function _waGroupRefresh(){
   const b=document.getElementById("waGroupBtn"), t=document.getElementById("waGroupBtnT"), s=document.getElementById("waGroupStatus"); if(!b) return;
   if(_waGroupDone()){ b.disabled=true; b.style.opacity="0.55"; t.textContent="✅ CRÉDITO YA RECLAMADO"; s.textContent="Tu +1 sensi/5h permanente ya está activo."; }
@@ -3656,7 +3689,7 @@ async function _waGroupClaim(btn,statusEl,onEnd){
     if(!_gbOn){ _gbOn=true; myMax+=1; updateCounter(); } // el límite efectivo sube 1 (una sola vez: _gbOn lo impide)
     _lsS("sg_wa_group_credit","1");
     statusEl.textContent=lk.exists()?"✅ Ya reclamaste este crédito antes.":"🎉 ¡Listo! Ganaste +1 sensi/5h PERMANENTE. Tu límite ahora es "+myMax+".";
-  }catch(e){ console.error("crédito del grupo:",e); statusEl.textContent="⚠️ No se pudo acreditar ahora ("+((e&&(e.code||e.message))||"error").toString().slice(0,60)+" · "+((e&&e._paso)||"?")+"). Intenta de nuevo en un momento."; btn.dataset.busy=""; btn.disabled=false; btn.style.opacity="1"; return; }
+  }catch(e){ console.error("crédito del grupo:",e); statusEl.textContent="⚠️ No se pudo acreditar ahora ("+((e&&(e.code||e.message))||"error").toString().slice(0,60)+" · "+((e&&e._paso)||"?")+" · v"+SG_BUILD+"). Intenta de nuevo en un momento."; btn.dataset.busy=""; btn.disabled=false; btn.style.opacity="1"; return; }
   btn.dataset.busy=""; _waGroupRefresh(); if(onEnd) onEnd();
 }
 document.getElementById("waJoinBtn").addEventListener("click",function(){
@@ -3951,6 +3984,7 @@ async function _rvSubmit(){
     if(!slot){ _rvStatus("Ya usaste tus "+_RV_MAX+" reseñas. ¡Gracias!",true); _rvEl("rvForm").style.display="none"; return; }
     await setDoc(doc(db,_RV_COL,u+"_"+slot),{uid:u,nick:nick,stars:_rvStar,text:text.slice(0,280),ts:serverTimestamp()});
     _rvStatus("¡Gracias! Tu reseña ya es pública.",true);
+    try{ localStorage.removeItem("sg_rv_cache_ts"); }catch(e){}
     const ask=_rvEl("reviewsModal").classList.contains("rv-ask");
     _rvStar=0; _rvPaintStars(); _rvEl("rvText").value=""; _rvEl("rvCount").textContent="0/280";
     if(await _rvCountMine()>=_RV_MAX) _rvEl("rvForm").style.display="none"; else _rvEl("rvLeft").textContent="Te queda 1 reseña";
@@ -4079,6 +4113,7 @@ try{ localStorage.removeItem("sensiEngine"); }catch(e){}
 document.getElementById("changeNickBtn").addEventListener("click",async()=>{
   const n=document.getElementById("newNickIn").value.trim();
   if(!n||n.length<2){ alert("Mínimo 2 letras"); return; }
+  if(!_nameOk(n)){ alert("El nombre no puede llevar < > \" & ' ni `"); return; }
   if(n===nickname){ document.getElementById("cfgModal").classList.remove("show"); return; }
 
   try{
@@ -4254,12 +4289,12 @@ function _showCreatorDetail(c, docId){
   const det=document.getElementById("creatorsPanelDetail");
   if(!det) return;
   det.style.display="block";
-  det.innerHTML="<div style='font-size:11px;font-weight:900;color:#FFC800;margin-bottom:8px;'>🎬 "+c.nickname+"</div>"
-    +"<div style='font-size:10px;color:rgba(160,215,255,0.5);margin-bottom:6px;'>Plataforma: "+c.plataforma+"</div>"
-    +"<a href='"+c.channelUrl+"' target='_blank' style='font-size:10px;color:var(--ac);display:block;margin-bottom:8px;word-break:break-all;'>🔗 "+c.channelUrl+"</a>"
-    +"<img src='"+c.photo+"' style='width:60px;height:60px;object-fit:cover;border-radius:11px;border:1px solid rgba(255,200,0,0.2);margin-bottom:8px;'/>"
-    +"<a href='"+c.video1+"' target='_blank' style='display:block;font-size:10px;color:var(--ac);margin-bottom:4px;'>🎬 Video 1</a>"
-    +"<a href='"+c.video2+"' target='_blank' style='display:block;font-size:10px;color:var(--ac);margin-bottom:10px;'>🎬 Video 2</a>"
+  det.innerHTML="<div style='font-size:11px;font-weight:900;color:#FFC800;margin-bottom:8px;'>🎬 "+_h(c.nickname)+"</div>"
+    +"<div style='font-size:10px;color:rgba(160,215,255,0.5);margin-bottom:6px;'>Plataforma: "+_h(c.plataforma)+"</div>"
+    +"<a href='"+_h(_safeUrl(c.channelUrl))+"' target='_blank' rel='noopener noreferrer' style='font-size:10px;color:var(--ac);display:block;margin-bottom:8px;word-break:break-all;'>🔗 "+_h(c.channelUrl)+"</a>"
+    +"<img src='"+_h(_safeImg(c.photo))+"' style='width:60px;height:60px;object-fit:cover;border-radius:11px;border:1px solid rgba(255,200,0,0.2);margin-bottom:8px;'/>"
+    +"<a href='"+_h(_safeUrl(c.video1))+"' target='_blank' rel='noopener noreferrer' style='display:block;font-size:10px;color:var(--ac);margin-bottom:4px;'>🎬 Video 1</a>"
+    +"<a href='"+_h(_safeUrl(c.video2))+"' target='_blank' rel='noopener noreferrer' style='display:block;font-size:10px;color:var(--ac);margin-bottom:10px;'>🎬 Video 2</a>"
     +"<div id='cpLimitInfo' style='font-size:10px;color:rgba(61,255,143,0.6);margin-bottom:8px;'>Cargando límite...</div>"
     +"<div style='display:flex;gap:6px;margin-bottom:8px;'>"
     +"<input id='cpLimitInput' type='number' min='1' max='200' placeholder='Nuevo límite/5h' class='inp' style='flex:1;font-size:11px;'/>"
@@ -4430,12 +4465,12 @@ async function showAdmin(){
         const row=document.createElement("div");
         row.style.cssText="padding:10px 12px;border-radius:14px;border:1px solid rgba(var(--ac-rgb),0.12);background:color-mix(in srgb, var(--ac) 11%, #04070f);cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.15s;";
         const creatorTag=u.creatorVerified?"<img src='"+CREATOR_BADGE_IMG+"' style='width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-left:4px;'/>":"";
-        row.innerHTML=`<span style='font-size:12px;font-weight:800;color:${u.banned?"#FF5566":"#E4F2FF"};'>${u.banned?"⛔":"✅"} ${u.nickname}${creatorTag}</span><span style='font-size:10px;color:rgba(160,215,255,0.4);'>${u.totalSensi||0} sensis · ${u.meetId?"🆔"+u.meetId:"#"+(u.uid||"???").slice(-6)}</span>`;
+        row.innerHTML=`<span style='font-size:12px;font-weight:800;color:${u.banned?"#FF5566":"#E4F2FF"};'>${u.banned?"⛔":"✅"} ${_h(u.nickname)}${creatorTag}</span><span style='font-size:10px;color:rgba(160,215,255,0.4);'>${Number(u.totalSensi)||0} sensis · ${u.meetId?"🆔"+_h(u.meetId):"#"+_h(String(u.uid||"???").slice(-6))}</span>`;
         row.addEventListener("click",()=>selectUser(u.nickname, row));
         if(u.nickname===selectedUser) row.style.borderColor="#FFC800";
         ul.appendChild(row);
       });
-      if(!list.length) ul.innerHTML=`<div style='font-size:12px;color:rgba(160,215,255,0.3);padding:8px;'>${q?"Sin resultados para \""+q+"\".":"Sin usuarios aún."}</div>`;
+      if(!list.length) ul.innerHTML=`<div style='font-size:12px;color:rgba(160,215,255,0.3);padding:8px;'>${q?"Sin resultados para \""+_h(q)+"\".":"Sin usuarios aún."}</div>`;
     }
     document.getElementById("aUserSearch").addEventListener("input",_renderUserRows);
     _unsubUsers=onSnapshot(collection(db,_C.u()),userSnap=>{
@@ -4581,7 +4616,7 @@ ${isCreatorUser?"🎬 CREADOR VERIFICADO ✅\n":""}🎮 Sensis totales: ${d.tota
       const c=d.data();
       const row=document.createElement("div");
       row.style.cssText="padding:8px 10px;border-radius:11px;border:1px solid rgba(255,200,0,0.15);background:rgba(255,200,0,0.04);cursor:pointer;display:flex;justify-content:space-between;align-items:center;";
-      row.innerHTML=`<span style='font-size:11px;font-weight:800;color:#E4F2FF;'>${c.nickname}</span><span style='font-size:10px;color:rgba(160,215,255,0.4);'>${c.plataforma} · ⏳</span>`;
+      row.innerHTML=`<span style='font-size:11px;font-weight:800;color:#E4F2FF;'>${_h(c.nickname)}</span><span style='font-size:10px;color:rgba(160,215,255,0.4);'>${_h(c.plataforma)} · ⏳</span>`;
       row.addEventListener("click",async()=>{
         _selCreatorDocId=d.id;
         // Resuelve el nombre ACTUAL por UID (por si se renombró desde que aplicó)
@@ -4590,12 +4625,12 @@ ${isCreatorUser?"🎬 CREADOR VERIFICADO ✅\n":""}🎮 Sensis totales: ${d.tota
         document.getElementById("aCreatorNick").textContent="👤 "+_selCreator+" · "+c.plataforma+" · "+c.channelUrl;
         _loadCreatorChallenges();
         document.getElementById("aCreatorChannel").textContent=c.channelUrl;
-        document.getElementById("aCreatorChannel").href=c.channelUrl;
-        document.getElementById("aCreatorPhoto").src=c.photo||"";
+        document.getElementById("aCreatorChannel").href=_safeUrl(c.channelUrl);
+        document.getElementById("aCreatorPhoto").src=_safeImg(c.photo);
         const v1=document.getElementById("aCreatorVid1");
-        v1.href=c.video1||"#"; v1.textContent="🎬 Video 1 — "+( c.video1||"sin link");
+        v1.href=_safeUrl(c.video1); v1.textContent="🎬 Video 1 — "+( c.video1||"sin link");
         const v2=document.getElementById("aCreatorVid2");
-        v2.href=c.video2||"#"; v2.textContent="🎬 Video 2 — "+(c.video2||"sin link");
+        v2.href=_safeUrl(c.video2); v2.textContent="🎬 Video 2 — "+(c.video2||"sin link");
       });
       list.appendChild(row);
     });
@@ -4691,7 +4726,7 @@ ${isCreatorUser?"🎬 CREADOR VERIFICADO ✅\n":""}🎮 Sensis totales: ${d.tota
         const row=document.createElement("div");
         row.style.cssText="padding:6px 8px;border-radius:8px;border:1px solid rgba(61,255,143,"+(already?"0.1":"0.25")+");background:rgba(61,255,143,"+(already?"0.02":"0.05")+");margin-bottom:4px;cursor:"+(already?"default":"pointer")+";";
         row.innerHTML="<span style='font-size:10px;color:"+(already?"rgba(160,215,255,0.3)":"#3DFF8F")+"'>"+(already?"✅ ":"🎯 ")+"</span>"
-          +"<a href='"+r.linkCompleted+"' target='_blank' style='font-size:10px;color:var(--ac);word-break:break-all;'>"+r.linkCompleted.slice(0,40)+"...</a>"
+          +"<a href='"+_h(_safeUrl(r.linkCompleted))+"' target='_blank' rel='noopener noreferrer' style='font-size:10px;color:var(--ac);word-break:break-all;'>"+_h(String(r.linkCompleted).slice(0,40))+"...</a>"
           +(already?"<span style='font-size:9px;color:rgba(160,215,255,0.3);'> · Ya recompensado</span>":"");
         if(!already) row.addEventListener("click",()=>{
           // Seleccionar este reto para recompensar
@@ -4924,6 +4959,7 @@ function _esAdminGoogle(){ const u=auth.currentUser; return !!u&&u.email===ADMIN
 async function entrar(googleUID=null){
   let n=document.getElementById("nickIn").value.trim();
   if(!n||n.length<2){ alert("Mínimo 2 letras"); return; }
+  if(!_nameOk(n)){ alert("El nombre no puede llevar < > \" & ' ni `"); return; }
   await ensureAuth();
   // Verificar ban por fingerprint y leer doc de usuario en paralelo (antes eran 2 viajes seguidos)
   let uRef=doc(db,_C.u(),n);
@@ -5000,7 +5036,7 @@ async function entrar(googleUID=null){
   // Límite diario: SIEMPRE por ID (UID de Google o fingerprint del dispositivo),
   // nunca por el nombre. Así, si cambiás de nombre o volvés a entrar con un
   // nombre anterior, tu límite personalizado no se pierde ni se resetea.
-  try{ _gbOn=(await getDoc(doc(db,"groupBonus",auth.currentUser.uid))).exists(); }catch(e){ _gbOn=false; } // crédito único del grupo de WhatsApp
+  try{ _gbOn=(await getDoc(doc(db,"groupBonus",auth.currentUser.uid))).exists(); }catch(e){ _gbOn=false; _gbErr=(e&&e.code)||"error"; } // crédito único del grupo de WhatsApp
   myMax=((_udForMax && typeof _udForMax.maxOverride==="number")?_udForMax.maxOverride:MAX_DEF)+(_gbOn?1:0);
 
   // ID de encuentro: código corto de 6 dígitos numéricos para que un admin
@@ -5025,7 +5061,8 @@ async function entrar(googleUID=null){
   const _streakIdent=googleUID||authUID, _streakCands=[_prevUD];
   try{ _streakCands.push(JSON.parse(localStorage.getItem("sg_streak:"+_streakIdent)||"null")); }catch(e){}
   try{ for(const id of new Set([googleUID,authUID].filter(Boolean))){ const qs=await getDocs(query(collection(db,_C.u()),where("uid","==",id))); qs.forEach(d=>_streakCands.push(d.data())); } }catch(e){ /* sin permiso o sin red: se usan las otras fuentes */ }
-  const {streak:_myStreak,lastLoginDay:_todayKey}=_computeStreak(_bestStreakSrc(_streakCands)||_prevUD);
+  const _best=_computeStreak(_bestStreakSrc(_streakCands)||_prevUD), _todayKey=_best.lastLoginDay;
+  const _myStreak=_prevUD?Math.min(_best.streak,(Number(_prevUD.streak)||0)+1):_best.streak;
   try{ localStorage.setItem("sg_streak:"+_streakIdent,JSON.stringify({streak:_myStreak,lastLoginDay:_todayKey})); }catch(e){}
   window._myStreak=_myStreak; window._streakDay=_todayKey;
   const _sf=document.getElementById("streakFloat");

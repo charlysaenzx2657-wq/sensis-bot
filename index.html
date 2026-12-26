@@ -61,20 +61,26 @@
   try{ var c=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(c)&&c.length) window.__sgRvCache=c.filter(function(r){ return r&&r.stars>=1&&r.stars<=5&&typeof r.text==="string"&&r.text; }); }catch(e){}
   // Estrellas de Google: promedio y total REALES de las reseñas públicas (las mismas que se muestran en la portada). Se leen por la API REST de Firestore
   // sin esperar la sesión de Firebase, para que el dato esté en la página enseguida (la lectura de "reviews" es pública en tus reglas).
+  function stars(st){ var el=document.querySelector('script[type="application/ld+json"]'), d=JSON.parse(el.textContent);
+    d.aggregateRating={"@type":"AggregateRating",ratingValue:Math.round(st.reduce(function(a,b){return a+b;},0)/st.length*10)/10,bestRating:5,worstRating:1,ratingCount:st.length};
+    el.textContent=JSON.stringify(d); }
+  /* Ahorro de lecturas: con una copia de menos de 10 min no se vuelve a consultar */
+  try{ var cc=window.__sgRvCache, age=Date.now()-Number(localStorage.getItem(KEY+"_ts"));
+    if(cc&&cc.length&&age>=0&&age<600000){ stars(cc.map(function(r){ return r.stars; }));
+      if(!paint(cc)) document.addEventListener("DOMContentLoaded",function(){ paint(cc); });
+      return; } }catch(e){}
   fetch("https://firestore.googleapis.com/v1/projects/sensis-good-ff-217fd/databases/(default)/documents:runQuery?key=AIzaSyBbQYpPdRH_rVeZmMLwU8vBvIX_9-EBnO8",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({structuredQuery:{from:[{collectionId:"reviews"}],orderBy:[{field:{fieldPath:"ts"},direction:"DESCENDING"}],limit:50}})})
   .then(function(r){return r.json();}).then(function(rows){
     var st=[], list=[]; (rows||[]).forEach(function(x){ var f=x.document&&x.document.fields; if(!f||!f.stars||!f.text) return; var s=parseInt(f.stars.integerValue,10), t=f.text.stringValue; if(s>=1&&s<=5&&typeof t==="string"&&t.length>0){ st.push(s); list.push({nick:(f.nick&&f.nick.stringValue)||"Jugador",stars:s,text:t}); } });
     if(!st.length) return;
-    try{ localStorage.setItem(KEY,JSON.stringify(list)); }catch(e){}
+    try{ localStorage.setItem(KEY,JSON.stringify(list)); localStorage.setItem(KEY+"_ts",String(Date.now())); }catch(e){}
     if(!paint(list)) document.addEventListener("DOMContentLoaded",function(){ paint(list); });
-    var el=document.querySelector('script[type="application/ld+json"]'), d=JSON.parse(el.textContent);
-    d.aggregateRating={"@type":"AggregateRating",ratingValue:Math.round(st.reduce(function(a,b){return a+b;},0)/st.length*10)/10,bestRating:5,worstRating:1,ratingCount:st.length};
-    el.textContent=JSON.stringify(d);
+    stars(st);
   }).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261221c">
 
 </head>
 <body class="glass">
@@ -827,4 +833,5 @@ if(p&&/^[a-z]+$/.test(p.theme||"")&&p.theme!=="custom"&&p.theme!=="default")b.cl
   </div>
 </div>
 
-<script type="module" src="app.min.js" onerror="var s=document.createElement('script');s.type='module';s.src='app.js';document.body.appendChild(s);"></script>
+<!-- ?v= : cambia este número cada vez que subas app.min.js / app.js / styles.css, para que celulares y navegadores no se queden con la versión vieja guardada -->
+<script type="module" src="app.min.js?v=20261221c" onerror="var s=document.createElement('script');s.type='module';s.src='app.js?v=20261221c';document.body.appendChild(s);"></script>

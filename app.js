@@ -3659,10 +3659,10 @@ document.getElementById("waCloseX").addEventListener("click",()=>{
 // Diseño simple: se crea UN solo documento "groupBonus/{uid}" (el candado). No se toca el documento del usuario: las reglas suman +1 al límite
 // de quien tenga ese documento (genAllowed) y aquí el límite efectivo = límite base + 1 si existe. WhatsApp no avisa si de verdad entraste:
 // el crédito se da tras abrir el link y esperar 3 s (igual que antes con el aviso del canal).
-const SG_BUILD="20261213c"; // versión de este código: sale en la ventana de créditos para comprobar qué versión corre cada aparato (cámbiala junto con ?v= del index.html)
+const SG_BUILD="20261226"; // versión de este código: sale en la ventana de créditos para comprobar qué versión corre cada aparato (cámbiala junto con ?v= del index.html)
 let _gbErr=""; // último error al leer el candado (para el diagnóstico)
 let _gbOn=false; // ¿esta cuenta ya tiene el crédito del grupo? (la verdad la dice el documento groupBonus/{uid})
-const _waGroupDone=()=>_gbOn||_lsG("sg_wa_group_credit")==="1";
+const _waGroupDone=()=>_gbOn; // solo cuenta lo guardado en la cuenta: una marca del aparato bloqueaba a otras cuentas (p. ej. al entrar con Google)
 // Al abrir Créditos se vuelve a leer el candado: si lo reclamaste en OTRO aparato, este se entera sin tener que salir y entrar.
 async function _waGroupSync(){
   try{ const uid=auth.currentUser&&auth.currentUser.uid; if(uid){ const ex=(await getDoc(doc(db,"groupBonus",uid))).exists(); _gbErr=""; if(ex&&!_gbOn){ _gbOn=true; myMax+=1; updateCounter(); } } }
@@ -3687,7 +3687,6 @@ async function _waGroupClaim(btn,statusEl,onEnd){
     const lk=await getDoc(lockRef).catch(e=>{ e._paso="leer-candado"; throw e; });
     if(!lk.exists()) await setDoc(lockRef,{nick:nickname,ts:serverTimestamp()}).catch(e=>{ e._paso="guardar"; throw e; });
     if(!_gbOn){ _gbOn=true; myMax+=1; updateCounter(); } // el límite efectivo sube 1 (una sola vez: _gbOn lo impide)
-    _lsS("sg_wa_group_credit","1");
     statusEl.textContent=lk.exists()?"✅ Ya reclamaste este crédito antes.":"🎉 ¡Listo! Ganaste +1 sensi/5h PERMANENTE. Tu límite ahora es "+myMax+".";
   }catch(e){ console.error("crédito del grupo:",e); statusEl.textContent="⚠️ No se pudo acreditar ahora ("+((e&&(e.code||e.message))||"error").toString().slice(0,60)+" · "+((e&&e._paso)||"?")+" · v"+SG_BUILD+"). Intenta de nuevo en un momento."; btn.dataset.busy=""; btn.disabled=false; btn.style.opacity="1"; return; }
   btn.dataset.busy=""; _waGroupRefresh(); if(onEnd) onEnd();

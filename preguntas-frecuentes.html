@@ -21,6 +21,122 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Preguntas frecuentes sobre la sensibilidad de Free Fire — SENSIS BOT", "url": "https://sensisbot.com/preguntas-frecuentes.html", "description": "Respuestas sobre cómo generar tu sensibilidad de Free Fire: datos del celular, niveles, DPI, punto rojo, límites, cuenta y seguridad.", "inLanguage": "es", "dateModified": "2026-11-11", "isPartOf": {"@type": "WebSite", "name": "SENSIS BOT", "url": "https://sensisbot.com/"}, "about": {"@type": "WebApplication", "name": "SENSIS BOT", "url": "https://sensisbot.com/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SENSIS BOT", "item": "https://sensisbot.com/"}, {"@type": "ListItem", "position": 2, "name": "Preguntas frecuentes", "item": "https://sensisbot.com/preguntas-frecuentes.html"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué es SENSIS BOT?", "acceptedAnswer": {"@type": "Answer", "text": "SENSIS BOT es un generador web gratuito de sensibilidad para Free Fire. Calcula tu configuración según el modelo de tu celular, su pantalla, resolución, Hz y chip, y te la entrega en una tabla lista para copiar."}}, {"@type": "Question", "name": "¿Cómo genero mi sensibilidad?", "acceptedAnswer": {"@type": "Answer", "text": "Entra a sensisbot.com, escribe la marca y el modelo de tu celular, elige tu nivel (baja, media o alta) e indica si usas DPI calibrado. Recibes General, Mira roja, 2X, 4X, Francotirador, Cámara 360° y Botón de disparo."}}, {"@type": "Question", "name": "¿Qué datos de mi celular usa?", "acceptedAnswer": {"@type": "Answer", "text": "Usa el tamaño y la forma de la pantalla, la resolución, la frecuencia de refresco en Hz y el chip. Los busca solo en internet; si falta alguno, lo estima según la gama y la marca."}}, {"@type": "Question", "name": "¿Funciona en Android y en iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Funciona con celulares Android y con iPhone. En iPhone no se pregunta por el DPI."}}, {"@type": "Question", "name": "¿Qué significan los niveles baja, media y alta?", "acceptedAnswer": {"@type": "Answer", "text": "Son el punto de partida de tu sensibilidad: baja es más controlada y precisa, media es un equilibrio y alta gira más rápido. Los Hz y la resolución de tu celular ajustan el resultado dentro del nivel que elijas."}}, {"@type": "Question", "name": "¿Debo usar DPI calibrado?", "acceptedAnswer": {"@type": "Answer", "text": "No es obligatorio. Sin DPI se calcula una sensibilidad para usar solo dentro de los ajustes de Free Fire. Con DPI calibrado, la herramienta también te da un DPI y una sensibilidad pensada para él."}}, {"@type": "Question", "name": "¿Por qué me da números distintos cada vez?", "acceptedAnswer": {"@type": "Answer", "text": "Porque cada tabla se calcula desde cero y no usa valores fijos. La herramienta evita repetir valores pegados entre dos generaciones seguidas, así que puedes generar varias y elegir la que mejor te sienta."}}, {"@type": "Question", "name": "¿Para qué sirve el punto rojo y por qué se separa del General?", "acceptedAnswer": {"@type": "Answer", "text": "El punto rojo es la sensibilidad al apuntar con la mira normal. Se mantiene separado del General para que la mira no se pase de la cabeza al alzarla ni se quede pegada al pecho."}}, {"@type": "Question", "name": "¿Es gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Hay un límite de generaciones cada 5 horas, visible en el contador. Si invitas a un amigo con tu enlace y entra por primera vez, ganas una generación más cada 5 horas de forma permanente."}}, {"@type": "Question", "name": "¿Qué hace la herramienta con mi cuenta de Free Fire?", "acceptedAnswer": {"@type": "Answer", "text": "Nada. Solo calcula números que tú escribes a mano en los ajustes de sensibilidad del juego. No se conecta a tu cuenta de Free Fire ni modifica el juego."}}, {"@type": "Question", "name": "¿Cómo copio mi sensibilidad?", "acceptedAnswer": {"@type": "Answer", "text": "En la tabla de resultados hay una opción para copiarla. También puedes pulsar generar otra para obtener una nueva variación al instante."}}, {"@type": "Question", "name": "¿SENSIS BOT está afiliado a Garena?", "acceptedAnswer": {"@type": "Answer", "text": "No. Es una herramienta independiente creada por SENSIS GOOD FF y no está afiliada a Garena ni a Free Fire."}}]}</script>
+
+<style id="sensis-faq-premium">
+:root{--fq-bg:#050914;--fq-line:rgba(137,168,232,.22);--fq-blue:#9bb8ff;--fq-cyan:#4be1d0;--fq-text:#f1f5ff;--fq-muted:#afbed7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:28px}
+body{
+ margin:0;color:var(--fq-text)!important;
+ background:radial-gradient(ellipse 52rem 34rem at 8% -10%,rgba(63,105,224,.26),transparent 70%),
+ radial-gradient(ellipse 42rem 30rem at 100% 35%,rgba(32,190,180,.12),transparent 70%),
+ linear-gradient(155deg,#091225 0%,#050914 60%,#091426 100%)!important;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ line-height:1.72;overflow-x:hidden
+}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.18;
+ background-image:linear-gradient(rgba(160,190,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(160,190,255,.07) 1px,transparent 1px);
+ background-size:42px 42px;mask-image:linear-gradient(#000,transparent 85%)}
+header{
+ position:sticky;top:12px;z-index:20;width:min(calc(100% - 30px),1120px);
+ margin:14px auto 0;padding:12px 17px;display:flex;align-items:center;justify-content:space-between;gap:15px;
+ border:1px solid var(--fq-line);border-radius:18px;
+ background:rgba(9,18,35,.78);backdrop-filter:blur(18px);
+ box-shadow:0 12px 34px rgba(0,0,0,.2)
+}
+.brand{font-weight:900;letter-spacing:.08em;color:#f5f8ff!important;text-decoration:none;font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:7px 18px;align-items:center}
+nav a{font-size:13px;font-weight:650;color:#b7c8e7!important;text-decoration:none;transition:color .2s ease}
+nav a:hover{color:var(--fq-cyan)!important}
+main{
+ position:relative;width:min(calc(100% - 30px),900px);margin:44px auto 65px;
+ padding:clamp(22px,5vw,52px);border:1px solid var(--fq-line);border-radius:28px;
+ background:linear-gradient(145deg,rgba(17,31,56,.9),rgba(8,16,31,.94));
+ box-shadow:0 28px 85px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.035);
+ backdrop-filter:blur(18px)
+}
+h1{font-size:clamp(2.1rem,6.5vw,3.6rem);line-height:1.08;letter-spacing:-.055em;font-weight:850;margin:0 0 16px;
+ color:#fff;background:linear-gradient(100deg,#fff 8%,#b5caff 55%,#65e6d5);
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.meta{display:inline-flex;margin:0 0 15px;padding:7px 12px;border:1px solid var(--fq-line);border-radius:999px;
+ color:#b6c6e2!important;background:rgba(14,27,50,.65);font-size:12px}
+.lead{font-size:clamp(15px,2vw,17px);color:#d1def2!important;margin:8px 0 30px}
+details{
+ position:relative;margin:12px 0;overflow:hidden;border:1px solid var(--fq-line);border-radius:17px;
+ background:linear-gradient(135deg,rgba(22,39,69,.82),rgba(11,21,40,.88));
+ box-shadow:0 10px 28px rgba(0,0,0,.14);
+ transition:border-color .28s ease,transform .28s ease,box-shadow .28s ease,background .28s ease
+}
+details:hover{transform:translateY(-2px);border-color:rgba(111,164,255,.5);box-shadow:0 15px 35px rgba(0,0,0,.22),0 0 24px rgba(75,132,240,.08)}
+details[open]{border-color:rgba(75,225,208,.42);background:linear-gradient(135deg,rgba(23,43,72,.94),rgba(10,24,42,.96))}
+summary{
+ list-style:none;cursor:pointer;position:relative;display:flex;align-items:center;gap:14px;
+ min-height:58px;padding:16px 54px 16px 19px;color:#eaf1ff;font-weight:750;font-size:15px;line-height:1.45
+}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"?";display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:9px;
+ color:#a9c3ff;background:rgba(120,157,255,.13);border:1px solid rgba(137,168,232,.2);font-size:13px;font-weight:900}
+summary:after{content:"+";position:absolute;right:19px;top:50%;transform:translateY(-50%);
+ display:grid;place-items:center;width:27px;height:27px;border-radius:9px;
+ color:var(--fq-cyan);background:rgba(75,225,208,.09);font-size:20px;font-weight:500;transition:transform .3s ease,background .3s ease}
+details[open] summary:after{content:"−";transform:translateY(-50%) rotate(180deg);background:rgba(75,225,208,.16)}
+details>p{margin:0;padding:0 20px 20px 60px;color:var(--fq-muted);font-size:14px;line-height:1.8;
+ animation:faqAnswerIn .32s ease both}
+@keyframes faqAnswerIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+main>p:not(.meta):not(.lead){color:var(--fq-muted)}
+main a:not(.cta){color:#a9c4ff;text-underline-offset:3px;transition:color .2s ease}
+main a:not(.cta):hover{color:var(--fq-cyan)}
+.cta{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;padding:14px 22px;
+ border:1px solid rgba(120,164,255,.42);border-radius:14px;
+ background:linear-gradient(105deg,#5278e8,#287f9b);color:white!important;
+ font-weight:800;text-decoration:none!important;box-shadow:0 12px 30px rgba(63,112,220,.25);
+ transition:transform .25s ease,box-shadow .25s ease,filter .25s ease
+}
+.cta:hover{transform:translateY(-3px);filter:brightness(1.12);box-shadow:0 17px 38px rgba(63,145,220,.34)}
+footer{width:min(calc(100% - 30px),900px);margin:0 auto;padding:0 12px 38px;text-align:center}
+footer p{color:#91a3c1!important;font-size:12px;line-height:1.7}
+.fq-progress{position:fixed;z-index:50;top:0;left:0;width:100%;height:3px;transform:scaleX(0);transform-origin:left;
+ background:linear-gradient(90deg,#7298ff,#4be1d0);box-shadow:0 0 15px rgba(75,225,208,.55);pointer-events:none}
+.fq-in{opacity:0;transform:translateY(22px);filter:blur(4px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.fq-in.fq-show{opacity:1;transform:none;filter:none}
+:focus-visible{outline:2px solid var(--fq-cyan);outline-offset:4px}
+@media(max-width:700px){
+ header{position:relative;top:auto;align-items:flex-start;flex-direction:column;width:calc(100% - 20px);padding:13px 15px}
+ nav{gap:8px 13px}nav a{font-size:12px}
+ main{width:calc(100% - 20px);margin:22px auto 42px;padding:23px 16px;border-radius:21px}
+ summary{font-size:14px;padding:14px 47px 14px 13px;gap:10px}
+ details>p{padding:0 15px 17px 50px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+ .fq-in{opacity:1;transform:none;filter:none}
+}
+</style>
+
+
+<style id="sensis-touch-polish">
+html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
+a,button,summary,[role="button"],input,select,textarea{-webkit-tap-highlight-color:transparent}
+a:focus:not(:focus-visible),button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
+a:focus-visible,button:focus-visible,summary:focus-visible,[role="button"]:focus-visible{outline:2px solid rgba(81,226,242,.85);outline-offset:4px;border-radius:7px}
+::selection{background:rgba(67,190,224,.28);color:#fff}
+</style>
+
+
+<style id="sensis-faq-smooth-open">
+/* Animación real del contenido al expandir cada pregunta */
+main details{overflow:hidden;transition:border-color .28s ease,transform .28s ease,background .28s ease}
+main details>summary{cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+main details>summary::-webkit-details-marker{display:none}
+main details>summary:after{content:"+";float:right;margin-left:14px;color:#66e5ef;font-size:1.25rem;font-weight:800;transition:transform .3s ease,color .3s ease}
+main details[open]>summary:after{content:"−";transform:rotate(180deg);color:#fff}
+main details>p{transform-origin:top;opacity:0;max-height:0;overflow:hidden;margin-top:0!important;transition:opacity .38s ease,transform .38s ease,max-height .48s ease,margin .38s ease}
+main details[open]>p{opacity:1;max-height:520px;transform:translateY(0);margin-top:14px!important;animation:sensisFaqAnswerIn .48s cubic-bezier(.2,.75,.2,1) both}
+@keyframes sensisFaqAnswerIn{from{opacity:0;transform:translateY(-10px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){main details,main details>summary:after,main details>p{transition:none!important;animation:none!important}main details>p{max-height:none;opacity:1;transform:none}}
+</style>
+
 </head>
 <body>
 <header><a class="brand" href="/">SENSIS BOT</a><nav><a href="/">Generador</a><a href="/guia-sensibilidad-free-fire.html">Guía de sensibilidad</a><a href="/como-funciona.html">Cómo funciona</a><a href="/preguntas-frecuentes.html">Preguntas frecuentes</a></nav></header>
@@ -44,5 +160,21 @@
 <p><a class="cta" href="/">⚡ Generar mi sensibilidad gratis</a></p>
 </main>
 <footer><p>SENSIS BOT es una herramienta independiente creada por SENSIS GOOD FF y no está afiliada a Garena ni a Free Fire. Free Fire es una marca de sus respectivos propietarios.</p></footer>
+
+<script id="sensis-faq-animations">
+(()=> {
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const bar=document.createElement('div');bar.className='fq-progress';document.body.appendChild(bar);
+ const progress=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${max>0?scrollY/max:0})`};
+ addEventListener('scroll',progress,{passive:true});progress();
+ const items=[...document.querySelectorAll('main>*,header,footer')];
+ if(reduce){items.forEach(e=>e.classList.add('fq-show'));return}
+ items.forEach((e,i)=>{e.classList.add('fq-in');e.style.transitionDelay=`${Math.min(i%4,3)*65}ms`});
+ if(!('IntersectionObserver'in window)){items.forEach(e=>e.classList.add('fq-show'));return}
+ const io=new IntersectionObserver(entries=>entries.forEach(x=>{if(x.isIntersecting){x.target.classList.add('fq-show');io.unobserve(x.target)}}),{threshold:.08,rootMargin:'0px 0px -25px 0px'});
+ items.forEach(e=>io.observe(e));
+})();
+</script>
+
 </body>
 </html>

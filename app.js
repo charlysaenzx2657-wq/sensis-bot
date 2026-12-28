@@ -99,23 +99,42 @@ function _nameOk(n){ return !/[<>"&'`]/.test(n); }
 // Envía al feed y marca lastChatTs en el mismo lote (las reglas exigen 2 s entre mensajes).
 // Los envíos se hacen en cola: si el anterior fue hace menos de 2 s, se espera en vez de fallar.
 let _postQueue=Promise.resolve(), _postAt=0;
-function _feedPost(data){
+function _feedPost(data,id){
   const p=_postQueue.then(async()=>{
     const wait=_postAt+2200-Date.now();
     if(wait>0) await new Promise(r=>setTimeout(r,wait));
-    await _feedWrite(data);
+    await _feedWrite(data,id);
     _postAt=Date.now();
   });
   _postQueue=p.catch(()=>{});
   return p;
 }
-function _feedWrite(data){
+function _feedWrite(data,id){
   const b=writeBatch(db);
-  const r=doc(collection(db,_C.f()));
+  const r=id?doc(db,_C.f(),id):doc(collection(db,_C.f()));
   b.set(r,data);
   b.update(doc(db,_C.u(),nickname),{lastChatTs:serverTimestamp(),lastChatId:r.id});
   return b.commit();
 }
+// ── Combos en el feed: se publican solos, máximo 2 por usuario al día (las reglas lo exigen) ──
+const _COMBOS={dano:['Verdugo','hacer más daño'],rush:['Relámpago','rushear'],sigilo:['Fantasma','moverse en sigilo'],lejos:['Halcón','pegar de lejos'],cadencia:['Metralla','disparar más rápido'],correr:['Viento','correr más'],aguante:['Muralla','resistir balas'],escudos:['Coraza','tener más escudo'],sinbot:['Inagotable','jugar sin botiquines'],ep:['Rompechalecos','usar los PE'],curar:['Sanatorio','curarse'],paredes:['Demolición','romper paredes'],ver:['Radar','rastrear enemigos']};
+let _comboCola=Promise.resolve();
+window.sgPublicarCombo=goal=>{
+  const p=_comboCola.then(async()=>{
+    const u=auth.currentUser;
+    if(!u||!nickname||!_COMBOS[goal]) return "error";
+    const d=new Date(Date.now()-5*3600e3); // el día cambia a las 00:00 en UTC-5
+    const base="combo_"+u.uid+"_"+d.getUTCFullYear()+"-"+(d.getUTCMonth()+1)+"-"+d.getUTCDate()+"_";
+    const me=await getDoc(doc(db,_C.u(),nickname)), ud=me.exists()?me.data():{};
+    for(const k of [1,2]){
+      if((await getDoc(doc(db,_C.f(),base+k))).exists()) continue;
+      await _feedPost({type:"combo",nickname,uid:u.uid,goal,creatorVerified:ud.creatorVerified===true,streak:ud.streak||0,ts:serverTimestamp()},base+k);
+      return "ok";
+    }
+    return "limite";
+  }).catch(()=>"error");
+  _comboCola=p; return p;
+};
 const EMOJIS=["☠️","⚡","⚙️","📂","🎁","🤫","📲","🔥","😱","🫡","👹","👺","👋","👍"];
 const NL={baja:"🟢 BAJA",media:"🔵 MEDIA",alta:"🔴 ALTA"};
 
@@ -2807,6 +2826,14 @@ function buildFI(id,item){
     const creatorBadgeHtml=_isVerifiedCreator(item)?"<img src='"+CREATOR_BADGE_IMG+"' class='verified-badge' style='width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-left:4px;' title='Creador Verificado'/>":"";
     const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
     el.innerHTML=`<div class='fi-head'><span class='fi-user'>💬 <span class="fi-nick" data-nick="${esc(item.nickname||"User")}">${esc(item.nickname||"User")}</span>${creatorBadgeHtml}${_streakBadgeHtml(item)}</span><span class='fi-time'>${t}</span></div><div class='fi-result' style='white-space:pre-wrap;'>${esc(item.text||"")}</div><div class='fi-reactions'>${_likeButtonHtml(id,item)}</div>`;
+    return el;
+  }
+  if(item.type==="combo"){
+    const el=document.createElement("div"); el.className="feed-item"; el.dataset.id=id; el.dataset.owner=item.nickname||""; el.dataset.src="fs"; if(item.uid) el.dataset.uid=item.uid;
+    const t=item.ts?.toDate?new Date(item.ts.toDate()).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}):"-";
+    const c=_COMBOS[item.goal]||["Combo","jugar mejor"];
+    const badge=_isVerifiedCreator(item)?"<img src='"+CREATOR_BADGE_IMG+"' class='verified-badge' style='width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-left:4px;' title='Creador Verificado'/>":"";
+    el.innerHTML=`<div class='fi-head'><span class='fi-user'>⚔️ <span class="fi-nick" data-nick="${_h(item.nickname||"User")}">${_h(item.nickname||"User")}</span>${badge}${_streakBadgeHtml(item)}</span><span class='fi-time'>${t}</span></div><div class='fi-result' style='white-space:pre-wrap;'><b>Combo «${c[0]}»</b>\nPara ${c[1]}</div><div class='fi-reactions'>${_likeButtonHtml(id,item)}</div>`;
     return el;
   }
   if(item.type==="hud"){

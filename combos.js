@@ -161,6 +161,25 @@ function combo([team,goal,gun,pain],v=0,elegida){
   const pet=PET[pain]||rot(R.m,v)[0];
   return {name:R.n,parts:[...(act?[act]:[]),...pas,pet,R.h],notes};
 }
+// Mejorar: marca cada pieza (2 = da lo que buscas, 1 = ayuda válida, 0 = no va) y propone cambios
+function review([team,goal],mine){
+  const R=C[goal], ok=x=>team!=='solo'||!DE_EQUIPO.includes(x), core=R.p.filter(ok), fill=R.f.filter(ok);
+  if(goal==='correr') core.push('Caroline');
+  const acts=(R.a||R.pick.map(x=>x[0])).filter(ok), gun=Object.values(ARMA).flat();
+  const out=[...mine], sk=[0,1,2,3];
+  const nota=mine.map((n,i)=>i===4?(R.m.includes(n)?2:Object.values(PET).includes(n)?1:0):i===5?(n===R.h?2:0):(acts.includes(n)||core.includes(n))?2:(fill.includes(n)||gun.includes(n))&&ok(n)?1:0);
+  const act=sk.find(i=>ACTIVAS.has(out[i]));
+  if(act!==undefined&&!acts.includes(out[act])) out[act]=acts.find(a=>!out.includes(a));
+  const pasivas=()=>sk.filter(i=>!ACTIVAS.has(out[i])&&!core.includes(out[i])).sort((a,b)=>nota[a]-nota[b]);
+  for(const c of core){ const i=pasivas()[0]; if(i===undefined) break; if(!out.includes(c)&&(c!=='Caroline'||nota[i]===0)) out[i]=c; }
+  if(R.a&&!sk.some(i=>ACTIVAS.has(out[i]))){ const i=pasivas()[0]; if(i!==undefined) out[i]=acts[0]; }
+  for(const i of pasivas()) if(nota[i]===0&&out[i]===mine[i]){ const f=fill.find(x=>!out.includes(x)); if(f) out[i]=f; }
+  if(nota[4]===0) out[4]=R.m[0];
+  if(nota[5]===0) out[5]=R.h;
+  return {nota,out,cambios:out.map((n,i)=>n!==mine[i]?i:-1).filter(i=>i>=0),name:R.n};
+}
+const ACTIVAS=new Set(['Alok Renacido','Kenta','Wukong','Skyler','Homero','Kassie','Koda','Microchip de Chrono','Oscar','Ray','Morse','Nero','Ryden','Ignis','Orion','Tatsuya','Iris','Xayne','Dimitri','K','Clu','Steffie','A124','Santino']);
+let modo='generar', mios=Array(6).fill(null);
 let cur=null, items=null, ans=[], root, timer, v=0, elegida, now=null;
 const q=s=>root.querySelector(s);
 const CSS=`
@@ -201,8 +220,8 @@ function open_(){
   root.innerHTML=`<div class="lights"><i style="--l:#ef4444;top:6%;left:-90px"></i><i style="--l:#f97316;top:4%;right:-90px;animation-delay:-2s"></i><i style="--l:#10b981;bottom:4%;left:-90px;animation-delay:-4s"></i><i style="--l:#3b82f6;bottom:6%;right:-90px;animation-delay:-6s"></i></div><div class="wrap"><div class="top"><button class="rb back" aria-label="Atrás" hidden>‹</button><span></span><button class="rb x" aria-label="Cerrar">✕</button></div><div class="hg"><h1></h1><p></p></div><div class="body"></div></div>`;
   document.body.appendChild(root);
   q('.x').onclick=()=>{clearTimeout(timer);root.remove()};
-  q('.back').onclick=()=>{clearTimeout(timer); if(now){now=null; if(!C[ans[1]].pick||!q('.body .pick-s')) return show(); } ans.pop(); step()};
-  ans=[]; items?step():start();
+  q('.back').onclick=goBack;
+  ans=[]; items?menu():start();
 }
 function head(title,sub){ q('.hg h1').textContent=title; q('.hg p').textContent=sub; q('.body').replaceChildren(); root.scrollTop=0; }
 function add(cls,html,color,i=0){ const d=document.createElement('div'); d.className=cls; if(color) d.style.setProperty('--a',color); d.style.animationDelay=i*70+'ms'; d.innerHTML=html; q('.body').appendChild(d); return d; }
@@ -212,13 +231,57 @@ function card(grid,icon,name,desc,color,i,fn){
 }
 async function start(){
   head('⚔️ Combos','Cargando…'); add('spin','');
-  try{ items=await load(); step(); }
+  try{ items=await load(); menu(); }
   catch(x){ head('⚠️ No se pudo cargar','Revisa tu conexión'); card(add('gr',''),'cadencia','Reintentar','','#3b82f6',0,()=>start()); }
 }
+function goBack(){
+  clearTimeout(timer);
+  if(now==='mio') return mine();
+  if(now){ now=null; if(modo==='mejorar'||!C[ans[1]].pick||!q('.body .pick-s')) return show(); }
+  if(ans.length){ ans.pop(); return step(); }
+  modo==='mejorar'&&!q('.body .slot-s')?mine():menu();
+}
+function menu(){
+  now=null; ans=[]; q('.back').hidden=true; head('⚔️ Combos','¿Qué quieres hacer?');
+  const g=add('gr','');
+  card(g,'dano','Generar combo','Te armo uno','#f97316',0,()=>{modo='generar';step()}).classList.add('m-gen');
+  card(g,'aguante','Mejorar combo','Revisa el tuyo','#10b981',1,()=>{modo='mejorar';mine()}).classList.add('m-mej');
+  add('note','Al generar, el nombre del combo y para qué sirve se publican en EN VIVO con tu apodo (máximo 2 al día).');
+}
+const HUECO=['Habilidad 1','Habilidad 2','Habilidad 3','Habilidad 4','Mascota','Herramienta'];
+function mine(){
+  now=null; ans=[]; q('.back').hidden=false; head('Tu combo','1 activa como máximo');
+  add('slot-s','');
+  mios.forEach((nm,i)=>{
+    const d=nm?row(nm,i>3?HUECO[i]:(item(nm).t==='a'?'Activa':'Pasiva'),COL[i],i,'Toca para cambiar'):add('pn',`<button type="button" class="it"><span><small>${HUECO[i]}</small><strong>＋ Elegir</strong></span></button>`,COL[i],i);
+    d.firstChild.onclick=()=>pickMine(i);
+  });
+  if(mios.every(Boolean)){ const g=add('gr',''); card(g,'ver','Revisar mi combo','','#3b82f6',0,()=>step()).classList.add('rev'); }
+}
+function pickMine(i){
+  now='mio'; const hayOtra=mios.some((n,k)=>n&&k!==i&&k<4&&item(n).t==='a');
+  head(HUECO[i],i<4?(hayOtra?'Ya tienes 1 activa: elige una pasiva':'Activa o pasiva'):'Elige la tuya');
+  (i<4?['a','p']:[i===4?'m':'h']).forEach(t=>{
+    if(t==='a'&&hayOtra) return;
+    if(i<4) add('note',t==='a'?'Activas':'Pasivas');
+    items.filter(x=>x.t===t&&!mios.some((n,k)=>n===x.name&&k!==i)).forEach(x=>{ row(x.name,t==='a'?'Activa':t==='p'?'Pasiva':HUECO[i],COL[i],0).firstChild.onclick=()=>{mios[i]=x.name;mine()}; });
+  });
+}
+function verdict(){
+  now=null; q('.back').hidden=false; const r=review(ans,mios), bien=!r.cambios.length;
+  head(bien?'🏆 ¡Combo perfecto!':'Se puede mejorar',label());
+  add('note veredicto',bien?'¡Muy bien armado! Todas tus piezas van con lo que buscas. No le cambiaría nada. 🔥':`Te recomiendo ${r.cambios.length} cambio${r.cambios.length>1?'s':''}.`);
+  mios.forEach((nm,i)=>row(nm,['❌ No va con tu objetivo','🟡 Ayuda válida','✅ Va con tu objetivo'][r.nota[i]],['#ef4444','#eab308','#10b981'][r.nota[i]],i));
+  const g=add('gr','');
+  if(!bien) card(g,'cadencia','Mejorar mi combo',`${r.cambios.length} cambio${r.cambios.length>1?'s':''}`,'#10b981',0,()=>{ cur={name:r.name,parts:r.out,notes:r.cambios.map(i=>`🔁 ${mios[i]} → ${r.out[i]}`)}; v=0; elegida=undefined; now='mejorado'; show(); }).classList.add('mejorar');
+  else card(g,'nada','Ver lo que te da','','#10b981',0,()=>{cur={name:r.name,parts:[...mios],notes:['🏆 Combo perfecto']};show()}).classList.add('ver');
+  card(g,'espalda','Cambiar mis piezas','','#f97316',1,()=>mine());
+}
 function step(){
-  const n=ans.length; q('.back').hidden=n===0; now=null;
+  const n=ans.length; q('.back').hidden=false; now=null;
+  if(modo==='mejorar'&&n===2) return verdict();
   if(n===Q.length){ v=0; elegida=undefined; return C[ans[1]].pick?chooseActive():build(); }
-  head(Q[n].t,`Paso ${n+1} de ${Q.length}`);
+  head(Q[n].t,`Paso ${n+1} de ${modo==='mejorar'?2:Q.length}`);
   const g=add('gr','');
   Q[n].o.forEach(([val,color,name,desc],i)=>card(g,val,name,desc,color,i,b=>{ if(ans.length!==n||g.querySelector('.sel')) return; b.classList.add('sel'); timer=setTimeout(()=>{ans.push(val);step()},260); }));
 }
@@ -234,13 +297,23 @@ function chooseActive(){
   const g=add('gr','');
   card(g,'nada','Sin activa','4 pasivas','#8b5cf6',0,()=>{elegida=null;build()}).classList.add('none');
 }
-function build(){ head('Armando tu combo','Un momento'); add('spin',''); timer=setTimeout(()=>{ now=null; cur=combo(ans,v,elegida); show(); },700); }
+let aviso='';
+// Se publica solo al generar (no en "Generar de nuevo", que repetiría la misma tarjeta). Generar es ilimitado.
+function publicar(){
+  const goal=ans[1], mio=cur; if(!window.sgPublicarCombo) return;
+  window.sgPublicarCombo(goal).then(r=>{
+    aviso=r==='ok'?'📤 Publicado en EN VIVO':r==='limite'?'Ya publicaste 2 combos hoy. Puedes seguir generando los que quieras.':'No se pudo publicar en EN VIVO';
+    if(cur===mio&&!now&&q('.pub')) q('.pub').textContent=aviso;
+  });
+}
+function build(){ head('Armando tu combo','Un momento'); add('spin',''); timer=setTimeout(()=>{ now=null; cur=combo(ans,v,elegida); aviso=''; if(modo==='generar'&&v===0) publicar(); show(); },700); }
 const label=()=>Q[1].o.find(o=>o[0]===ans[1])[2]+' · '+Q[0].o.find(o=>o[0]===ans[0])[2];
 const skills=()=>cur.parts.length-2;
 const role=i=>i>=skills()?(i===skills()?'Mascota':'Herramienta'):(item(cur.parts[i]).t==='a'?'Activa':'Pasiva');
 function show(){
   now=null; q('.back').hidden=false;
   head(`Combo ${cur.name}`,label());
+  add('note pub',aviso);
   if(cur.notes.length) add('note',cur.notes.join('<br>'));
   cur.parts.forEach((nm,i)=>{
     const d=row(nm,role(i),COL[i%6],i);

@@ -1,16 +1,44 @@
 /* Combos de habilidades: sección oculta. Se abre con 3 toques en el botón Combos del feed; el contenido está cifrado en combos.dat */
 (()=>{
 const Q=[
- {t:'¿Con quién juegas?',o:[['solo','1','Solo','Todo depende de ti'],['duo','2','Dúo','Tú y un compañero'],['squad','4','Escuadra','Equipo completo']]},
- {t:'¿Qué buscas?',o:[['rush','⚡','Rushear','Entrar rápido y presionar'],['dano','✦','Más daño','Que cada bala pese'],['cadencia','≋','Disparar más rápido','Velocidad de disparo'],['correr','➤','Correr más','Velocidad de movimiento'],['aguante','🛡','Resistir balas','Recibir menos daño'],['sinbot','∞','Sin botiquines','Curación automática y resistencia'],['ep','◆','Usar los PE','Romper chalecos y bloquear daño'],['curar','✚','Curar','Sostener la vida'],['lejos','◎','A distancia','Pegar de lejos con mira'],['paredes','✹','Romper paredes','Que la Gloo no los salve'],['ver','◉','Rastrear','Saber dónde está el enemigo']]},
- {t:'¿Qué arma usas más?',o:[['var','✱','De todo','No cambia el combo'],['esc','▰','Escopeta','Cerca y rápido'],['rifle','▬','Rifle de asalto','Distancia media'],['franco','⌖','Francotirador o tirador','De lejos']]},
- {t:'¿Qué te complica más?',o:[['nada','○','Nada en especial','Mascota del combo'],['granada','✸','Las granadas','Menos daño explosivo'],['espalda','↶','Me disparan por la espalda','Protección trasera'],['marca','◈','Que me marquen','Marcas más cortas'],['curando','✚','Me atacan curándome','Menos daño al curarte']]}
+ {t:'¿Con quién juegas?',o:[['solo','#f97316','Solo','Todo depende de ti'],['duo','#10b981','Dúo','Tú y un compañero'],['squad','#3b82f6','Escuadra','Equipo completo']]},
+ {t:'Estilo de juego',o:[['dano','#ef4444','Combate','Más daño'],['rush','#f97316','Rush','Entrar y presionar'],['sigilo','#10b981','Sigilo','Que no te vean'],['lejos','#3b82f6','Francotirador','Pegar de lejos'],['cadencia','#eab308','Cadencia','Disparar más rápido'],['correr','#06b6d4','Velocidad','Correr más'],['aguante','#8b5cf6','Resistencia','Recibir menos daño'],['sinbot','#14b8a6','Sin botiquines','Curación automática'],['ep','#a3e635','Energía PE','Romper chalecos'],['curar','#ec4899','Curación','Sostener la vida'],['paredes','#f59e0b','Romper paredes','Que la Gloo no salve'],['ver','#38bdf8','Rastreo','Ubicar al enemigo']]},
+ {t:'¿Qué arma usas?',o:[['var','#8b5cf6','De todo','No cambia el combo'],['esc','#f97316','Escopeta','Cerca y rápido'],['rifle','#10b981','Rifle','Distancia media'],['franco','#3b82f6','Sniper o tirador','De lejos']]},
+ {t:'¿Qué te complica?',o:[['nada','#10b981','Nada','Mascota del combo'],['granada','#ef4444','Granadas','Menos explosivos'],['espalda','#f97316','Por la espalda','Protección trasera'],['marca','#eab308','Que me marquen','Marcas más cortas'],['curando','#ec4899','Curándome','Menos daño al curar']]}
 ];
+const I={
+solo:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',
+duo:'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.300 13 8 13zm8 0l-1 .05c1.2.9 2 2 2 3.45V19h6v-2.500c0-2.3-4.7-3.5-7-3.5z',
+squad:'M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm14 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 13c-3 0-6 1.500-6 4v3h12v-3c0-2.500-3-4-6-4zm-7.500 1C2.500 14.300 1 15.400 1 17v2h3.500v-2c0-1.100.400-2.100 1.100-2.900zm15 0 -1.100.100c.700.800 1.100 1.800 1.100 2.900v2H23v-2c0-1.600-1.500-2.700-3.500-3z',
+dano:'M6.92 5H5l9 9 1-.94m4.96 6.06-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42M16.25 3H21v4.75l-5.67 5.67-1.41-1.41L19 6.92V5h-1.92l-5.09 5.08-1.41-1.41L16.25 3Z',
+rush:'M13 5l7 7-7 7v-4H4v-6h9V5zm-11 2h4v2H2V7zm0 4h6v2H2v-2zm0 4h4v2H2v-2z',
+sigilo:'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z',
+lejos:'M12 2a1 1 0 0 1 1 1v2.07A7.002 7.002 0 0 1 18.93 11H21a1 1 0 1 1 0 2h-2.07A7.002 7.002 0 0 1 13 18.93V21a1 1 0 1 1-2 0v-2.07A7.002 7.002 0 0 1 5.07 13H3a1 1 0 1 1 0-2h2.07A7.002 7.002 0 0 1 11 5.07V3a1 1 0 0 1 1-1zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+cadencia:'M7 2v11h3v9l7-12h-4l4-8z',
+correr:'M5.6 7.4 7 6l6 6-6 6-1.4-1.4L10.200 12zm6 0L13 6l6 6-6 6-1.4-1.4 4.600-4.600z',
+aguante:'M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.260 9-6.450 9-12V5z',
+sinbot:'M18.6 6.620c-1.440 0-2.800.560-3.770 1.530L12 10.660 10.480 12l-2.650 2.350c-.640.640-1.490.990-2.400.990-1.870 0-3.390-1.510-3.390-3.340s1.520-3.340 3.390-3.340c.910 0 1.760.350 2.440 1.030l1.130 1 1.510-1.340L9.220 8.200A5.280 5.280 0 0 0 5.430 6.660C2.430 6.660 0 9.050 0 12s2.430 5.340 5.430 5.340c1.440 0 2.800-.560 3.770-1.530l2.830-2.500.010.010L13.520 12h-.010l2.650-2.340c.640-.640 1.490-.990 2.400-.990 1.870 0 3.390 1.510 3.390 3.340s-1.520 3.340-3.390 3.340c-.900 0-1.760-.350-2.440-1.030l-1.140-1.010-1.510 1.340 1.270 1.120a5.320 5.320 0 0 0 3.860 1.580c3 0 5.400-2.390 5.400-5.350s-2.400-5.340-5.400-5.340z',
+ep:'M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.34C7 21.4 7.600 22 8.330 22h7.340c.730 0 1.330-.600 1.330-1.330V5.330C17 4.600 16.400 4 15.670 4zM11 20v-5.500H9L13 7v5.500h2z',
+curar:'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.100.900 2 2 2h14c1.100 0 2-.900 2-2V5c0-1.100-.900-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4z',
+paredes:'M3 4h8v5H3zm10 0h8v5h-8zM3 10.500h4v5H3zm6 0h8v5H9zm10 0h2v5h-2zM3 17h8v4H3zm10 0h8v4h-8z',
+ver:'M15.500 14h-.800l-.300-.300A6.500 6.500 0 1 0 9.500 16c1.600 0 3.100-.600 4.200-1.600l.300.300v.800l5 5 1.500-1.500zm-6 0a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z',
+var:'M10.590 9.170 5.410 4 4 5.410l5.170 5.170zM14.500 4l2.040 2.040L4 18.590 5.410 20 17.960 7.460 20 9.500V4zm.330 9.410-1.410 1.410 3.130 3.130L14.500 20H20v-5.500l-2.040 2.040z',
+esc:'M2 8h17v3h3v2h-9l-1 2H9l-2 5H3l2-7H2z',
+rifle:'M2 7h14V5h2v2h4v3h-6l-1 2h-2v4h-3v-4H9l-2 6H3l2-8H2z',
+nada:'M9 16.17 4.830 12l-1.420 1.410L9 19 21 7l-1.410-1.410z',
+granada:'M9 2h6v3h-1v1.100A7.500 7.500 0 1 1 10 6.100V5H9zm7 1h2l3 4-1.500 1-2.500-3h-1z',
+espalda:'M12.500 8c-2.650 0-5.050.990-6.900 2.600L2 7v9h9l-3.620-3.620c1.390-1.160 3.160-1.880 5.120-1.880 3.540 0 6.550 2.310 7.600 5.500l2.370-.780C21.080 11.030 17.150 8 12.500 8z',
+marca:'M12 2a7 7 0 0 0-7 7c0 5.250 7 13 7 13s7-7.750 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z',
+curando:'M12 21.350 10.550 20.030C5.400 15.360 2 12.280 2 8.500 2 5.420 4.420 3 7.500 3c1.740 0 3.410.810 4.500 2.090C13.090 3.810 14.760 3 16.500 3 19.580 3 22 5.420 22 8.500c0 3.780-3.400 6.860-8.550 11.540zM11 7v3H8v2h3v3h2v-3h3v-2h-3V7z'
+};
+I.franco=I.lejos;
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 const ARMA={esc:'Caroline',rifle:'Lila',franco:'Rafael'};
 const PET={granada:'Yeti',espalda:'Flash',marca:'Tigri Sensei',curando:'Moony'};
 // nombre del combo y [activa, pasiva x3, mascota, herramienta] para solo, dúo y escuadra. La 3.ª pasiva es la que cede su lugar a la del arma.
 const M='Martillo de mejora',S='Superbolsillos',E='Soporte de equipo',T='Mercado táctico';
 const C={
+ sigilo:['Fantasma',['Morse','Rafael','Joseph','Kelly La Veloz','Don Cuack',S],['Morse','Rafael','Joseph','Dasha','Don Cuack',M],['Wukong','Rafael','Joseph','Moco Enigma','Don Cuack',T]],
  rush:['Relámpago',['Tatsuya','Jota','Dasha','Kelly La Veloz','Rockie',M],['Alok Renacido','Jota','Dasha','Kelly La Veloz','Rockie',M],['Alok Renacido','Jota','Luna','Kelly La Veloz','Rockie',M]],
  dano:['Verdugo',['Clu','Maro','Wolfrahh','Moco Enigma','Detective Pandita',M],['Clu','Maro','Wolfrahh','Moco Enigma','Detective Pandita',M],['Clu','Maro','Moco Enigma','Wolfrahh','Dragoncito',M]],
  cadencia:['Metralla',['Tatsuya','Dasha','Luna','Microchip de Jai','Rockie',M],['Alok Renacido','Dasha','Luna','Microchip de Jai','Rockie',M],['Xayne','Dasha','Luna','Nikita','Rockie',M]],
@@ -25,6 +53,8 @@ const C={
 };
 // [categoría, % que suma en el total (0 = condicional o no sumable), lo que da según la tarjeta]
 const K={
+'Morse':[['vel',20,'Sigilo hasta 13 s: +20% de velocidad y no te ven a más de 12 m. No puedes disparar'],['def',0,'+25 puntos de escudo temporales']],
+'Wukong':[['info',0,'Te vuelves arbusto 10 s (5% más lento). Se reinicia al derribar']],
 'Alok Renacido':[['vel',15,'+15% de velocidad durante 10 s'],['vida',0,'5 PV/s por 10 s = 50 PV (25% de tu vida). Enfría en 45 s']],
 'Tatsuya':[['vel',0,'Impulso de 0,3 s; al derribar se restablece. Enfría en 90 s']],
 'Clu':[['vel',10,'+10% de velocidad mientras rastrea'],['info',0,'Revela enemigos de pie en 80 m por 10 s']],
@@ -89,9 +119,9 @@ const K={
 'Soporte de equipo':[['extra',0,'Potenciadores y ayuda a distancia para el equipo']],
 'Mercado táctico':[['extra',0,'Dispositivos tácticos; en BR, lanzarrayos']]
 };
-const CAT={vel:['Velocidad','%'],cad:['Cadencia','%'],dan:['Daño y puntería','%'],def:['Resistencia','%'],vida:['Vida (tienes 200 PV)',''],pe:['PE',''],pared:['Contra paredes',''],info:['Información',''],extra:['Extras','']};
+const CAT={vel:['👟 Velocidad','%'],cad:['⚡ Cadencia','%'],dan:['💥 Daño y puntería','%'],def:['🛡️ Resistencia','%'],vida:['❤️ Vida (tienes 200 PV)',''],pe:['🔋 PE',''],pared:['🧱 Contra paredes',''],info:['👁️ Información',''],extra:['🎁 Extras','']};
 const ROLE=['Activa','Pasiva','Pasiva','Pasiva','Mascota','Herramienta'];
-const COL=['#35d07f','#4cc9f0','#4cc9f0','#4cc9f0','#e8c77a','#e8c77a'];
+const COL=['#ef4444','#f97316','#10b981','#3b82f6','#8b5cf6','#eab308'];
 function combo([team,goal,gun,pain]){
   const row=C[goal], parts=[...row[{solo:1,duo:2,squad:3}[team]]], notes=[];
   const swap=(i,nm,why)=>{ if(nm&&!parts.includes(nm)){ notes.push(`${nm} entra por ${parts[i]} ${why}`); parts[i]=nm; } };
@@ -101,25 +131,28 @@ function combo([team,goal,gun,pain]){
 let items=null, ans=[], root, taps=0, last=0, timer;
 const q=s=>root.querySelector(s);
 const CSS=`
-#cx{position:fixed;inset:0;z-index:100000;overflow-y:auto;background:radial-gradient(110% 55% at 50% 0,#14304f,#070c17 65%,#05080f);color:#f1ece0;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 60px;animation:cxFade .5s ease}
-#cx *{box-sizing:border-box;margin:0;padding:0}#cx [hidden]{display:none!important}#cx button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
-#cx .w{max-width:460px;margin:auto}#cx .top{display:flex;justify-content:space-between;min-height:38px}#cx .ic{width:38px;height:38px;border-radius:50%;border:1px solid #e8c77a55;color:#e8c77a}
-#cx h2{font:400 27px/1.2 Marcellus,Georgia,serif;text-align:center;letter-spacing:.5px}#cx .eb{text-align:center;color:#e8c77a;font-size:11px;letter-spacing:4px;text-transform:uppercase;margin:18px 0 10px}
-#cx .sub{text-align:center;color:#93a3bb;font-size:13px;margin:8px 0 0}#cx hr{width:56px;height:1px;border:0;margin:16px auto;background:linear-gradient(90deg,transparent,#e8c77a,transparent)}
-#cx .lk{width:84px;height:84px;margin:9vh auto 8px;transform:rotate(45deg);border:1px solid #e8c77a;display:grid;place-items:center;box-shadow:0 0 0 7px #e8c77a12;animation:cxGlow 2.6s ease-in-out infinite}#cx .lk span{transform:rotate(-45deg);font-size:28px}
-#cx input{display:block;width:100%;margin:20px 0 12px;padding:15px;text-align:center;letter-spacing:3px;font-size:16px;color:#fff;background:#ffffff0a;border:1px solid #e8c77a44;border-radius:2px;outline:0}#cx input:focus{border-color:#e8c77a}
-#cx .go{width:100%;padding:15px;background:linear-gradient(100deg,#c9a45a,#f5dfa6,#c9a45a) 0/200%;color:#1a1204;font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:12px;border-radius:2px;animation:cxShine 3.5s linear infinite}
-#cx .bad{animation:cxShake .4s}#cx .bar{height:1px;background:#ffffff18;margin:8px 0}#cx .bar i{display:block;height:1px;background:#e8c77a;transition:width .5s}
-#cx .op{display:flex;align-items:center;gap:16px;width:100%;text-align:left;margin-top:10px;padding:14px 16px;border:1px solid #ffffff1c;border-radius:2px;background:#ffffff06;animation:cxUp .45s both;transition:border-color .2s,transform .2s}
-#cx .op:active{border-color:#e8c77a;transform:scale(.98)}#cx .op em{width:34px;text-align:center;font-style:normal;font-size:21px;color:#e8c77a}#cx .op b{display:block;font:400 18px Marcellus,Georgia,serif}#cx .op small{color:#93a3bb;font-size:12px}
-#cx .spin{width:58px;height:58px;margin:22vh auto 26px;border:1px solid #e8c77a;animation:cxSpin 1.1s ease-in-out infinite}
-#cx .it{margin-top:10px;border:1px solid #ffffff1c;border-left:2px solid var(--c);background:#ffffff06;animation:cxUp .5s both}
-#cx .it>button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:11px}#cx .it img.th{width:58px;height:58px;border-radius:2px}
-#cx .it span{flex:1;min-width:0}#cx .it small{display:block;color:var(--c);font-size:10px;letter-spacing:3px;text-transform:uppercase}#cx .it b{display:block;font:400 18px Marcellus,Georgia,serif}#cx .it u{display:block;text-decoration:none;color:#a9b7cc;font-size:12px}
-#cx .it .card{display:block;width:100%;animation:cxFade .35s}#cx .act{display:grid;gap:10px;margin-top:20px}#cx .gh{padding:14px;border:1px solid #e8c77a66;color:#e8c77a;font-size:12px;letter-spacing:2px;text-transform:uppercase}
-#cx .st{margin-top:8px;padding:11px 14px;border:1px solid #e8c77a33;background:#e8c77a0a;animation:cxUp .5s both}#cx .st>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}#cx .st b{font:400 16px Marcellus,Georgia,serif;color:#e8c77a}#cx .st em{font-style:normal;font-weight:700;font-size:19px}#cx .st p{font-size:12px;color:#a9b7cc;margin-top:3px}#cx .st i{font-style:normal;color:#f1ece0}
-@keyframes cxFade{from{opacity:0}}@keyframes cxUp{from{opacity:0;transform:translateY(18px)}}@keyframes cxShine{to{background-position:200% 0}}@keyframes cxGlow{50%{box-shadow:0 0 0 12px #e8c77a08,0 0 34px #e8c77a44}}
-@keyframes cxSpin{to{transform:rotate(225deg)}}@keyframes cxShake{20%,60%{margin-left:-14px}40%,80%{margin-left:14px}}
+#cx{position:fixed;inset:0;z-index:100000;overflow-y:auto;overflow-x:hidden;background:#0d1015;color:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;animation:cxIn .35s ease}
+#cx [hidden]{display:none!important}#cx button,#cx input{font-family:inherit}
+#cx .lights{position:fixed;inset:0;pointer-events:none;overflow:hidden}#cx .lights i{position:absolute;width:340px;height:340px;border-radius:50%;opacity:.38;background:radial-gradient(circle,var(--l),transparent 68%);animation:cxFloat 8s ease-in-out infinite alternate}
+#cx .wrap{position:relative;max-width:480px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 50px;display:flex;flex-direction:column;gap:18px}
+#cx .top{display:flex;justify-content:space-between;min-height:42px}#cx .rb{width:42px;height:42px;border-radius:14px;border:1.5px solid #ffffff40;background:linear-gradient(135deg,#ffffff1f,#ffffff08);color:#fff;font-size:18px;cursor:pointer;box-shadow:inset 0 1px 1px #ffffff59}
+#cx .hg{padding:18px 14px;text-align:center;border-radius:20px;border:1.5px solid #ffffff40;background:linear-gradient(135deg,#ffffff1f,#ffffff08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px #0006,inset 0 1px 1px #ffffff59}
+#cx .hg h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;line-height:1.25}#cx .hg p{margin:6px 0 0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#ffffff8c}
+#cx .body{display:flex;flex-direction:column;gap:14px}#cx .gr{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+#cx .cd{--a:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:0;padding:24px 10px;color:#fff;text-align:center;cursor:pointer;border:2px solid var(--a);border-radius:22px;background:linear-gradient(145deg,#ffffff1a,#ffffff05);box-shadow:0 8px 25px #00000059,inset 0 1px 1px #ffffff4d,inset 0 -10px 25px color-mix(in srgb,var(--a) 18%,transparent);transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s,background .3s;animation:cxUp .45s backwards}
+#cx .cd::before{content:'';position:absolute;top:0;left:-120%;width:80%;height:100%;background:linear-gradient(90deg,transparent,#ffffff40,transparent);transform:skewX(-25deg);transition:left .6s;pointer-events:none}
+@media(hover:hover){#cx .cd:hover{transform:translateY(-6px) scale(1.02)}#cx .cd:hover::before{left:150%}}#cx .cd:active{transform:scale(.97)}
+#cx .cd.sel{background:linear-gradient(145deg,color-mix(in srgb,var(--a) 35%,#ffffff26),color-mix(in srgb,var(--a) 12%,transparent));box-shadow:0 0 25px color-mix(in srgb,var(--a) 45%,transparent),inset 0 1px 2px #fff9}#cx .cd.sel::before{left:150%}
+#cx .cd svg{width:48px;height:48px;fill:var(--a);filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--a) 40%,transparent))}
+#cx .cd strong{font-size:.92rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;line-height:1.2}#cx .cd small{margin-top:-7px;font-size:11px;color:#ffffff80}
+#cx .pn{--a:#fff;position:relative;border:2px solid var(--a);border-radius:22px;padding:14px;background:linear-gradient(145deg,#ffffff1a,#ffffff05);box-shadow:0 8px 25px #00000059,inset 0 1px 1px #ffffff4d,inset 0 -10px 25px color-mix(in srgb,var(--a) 18%,transparent);animation:cxUp .45s backwards}
+#cx .it{display:flex;gap:14px;align-items:center;width:100%;margin:0;padding:0;background:none;border:0;color:#fff;text-align:left;cursor:pointer}#cx .it img{width:66px;height:66px;flex-shrink:0;border-radius:18px;border:2px solid var(--a);box-shadow:0 4px 14px color-mix(in srgb,var(--a) 45%,transparent)}
+#cx .it small{display:block;color:var(--a);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}#cx .it strong{display:block;font-size:1rem;letter-spacing:.5px;text-transform:uppercase}#cx .ln{font-size:12px;color:#ffffffb3;line-height:1.5;margin-top:4px}
+#cx .card{display:block;width:100%;margin-top:12px;border-radius:14px;animation:cxIn .3s}#cx .st{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:13px}#cx .st em{font-style:normal;font-size:22px;color:var(--a)}
+#cx .br{height:6px;border-radius:9px;background:#ffffff14;margin:8px 0 4px;overflow:hidden}#cx .br i{display:block;height:100%;background:var(--a);box-shadow:0 0 10px var(--a);animation:cxBar .9s ease both}#cx .note{text-align:center;font-size:12px;color:#ffffff8c;line-height:1.5;margin:0}
+#cx form{display:flex;flex-direction:column;gap:14px}#cx input{width:100%;padding:16px;text-align:center;letter-spacing:3px;font-size:16px;color:#fff;border-radius:18px;border:1.5px solid #ffffff40;background:#ffffff0d;outline:0;box-sizing:border-box}
+#cx .bad{animation:cxShake .4s}#cx .spin{width:64px;height:64px;margin:12vh auto;border-radius:18px;border:2px solid #3b82f6;box-shadow:0 0 30px #3b82f688;animation:cxSpin 1s ease-in-out infinite}
+@keyframes cxIn{from{opacity:0}}@keyframes cxUp{from{opacity:0;transform:translateY(20px)}}@keyframes cxBar{from{width:0}}@keyframes cxFloat{to{transform:translate(20px,-25px) scale(1.1)}}@keyframes cxSpin{to{transform:rotate(360deg)}}@keyframes cxShake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 @media(prefers-reduced-motion:reduce){#cx,#cx *{animation:none!important}}`;
 async function unlock(pass){
   const r=await fetch('combos.dat?v=1'); if(!r.ok) throw new Error('archivo');
@@ -133,43 +166,50 @@ async function unlock(pass){
 }
 function open_(){
   if(document.getElementById('cx')) return;
-  if(!document.getElementById('cxCss')){const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Marcellus&display=swap';const s=document.createElement('style');s.id='cxCss';s.textContent=CSS;document.head.append(f,s);}
+  if(!document.getElementById('cxCss')){const t=document.createElement('style');t.id='cxCss';t.textContent=CSS;document.head.append(t);}
   root=document.createElement('div'); root.id='cx'; root.setAttribute('translate','no');
-  root.innerHTML=`<div class="w"><div class="top"><button class="ic back" aria-label="Atrás" hidden>‹</button><span></span><button class="ic x" aria-label="Cerrar">✕</button></div><div class="body"></div></div>`;
+  root.innerHTML=`<div class="lights"><i style="--l:#ef4444;top:6%;left:-90px"></i><i style="--l:#f97316;top:4%;right:-90px;animation-delay:-2s"></i><i style="--l:#10b981;bottom:4%;left:-90px;animation-delay:-4s"></i><i style="--l:#3b82f6;bottom:6%;right:-90px;animation-delay:-6s"></i></div><div class="wrap"><div class="top"><button class="rb back" aria-label="Atrás" hidden>‹</button><span></span><button class="rb x" aria-label="Cerrar">✕</button></div><div class="hg"><h1></h1><p></p></div><div class="body"></div></div>`;
   document.body.appendChild(root);
   q('.x').onclick=()=>{clearTimeout(timer);root.remove()};
   q('.back').onclick=()=>{clearTimeout(timer);ans.pop();step()};
   ans=[]; items?step():lock();
 }
+function head(title,sub){ q('.hg h1').textContent=title; q('.hg p').textContent=sub; q('.body').replaceChildren(); root.scrollTop=0; }
+function add(cls,html,color,i=0){ const d=document.createElement('div'); d.className=cls; if(color) d.style.setProperty('--a',color); d.style.animationDelay=i*70+'ms'; d.innerHTML=html; q('.body').appendChild(d); return d; }
+function card(grid,icon,name,desc,color,i,fn){
+  const b=document.createElement('button'); b.type='button'; b.className='cd'; b.style.setProperty('--a',color); b.style.animationDelay=i*50+'ms';
+  b.innerHTML=`${svg(icon)}<strong>${name}</strong>${desc?`<small>${desc}</small>`:''}`; b.onclick=()=>fn(b); grid.appendChild(b); return b;
+}
 function lock(){
-  q('.body').innerHTML=`<form><div class="lk"><span>🔒</span></div><p class="eb">Acceso privado</p><h2>Combos de habilidades</h2><input type="password" autocomplete="off" autocapitalize="characters" placeholder="Contraseña" aria-label="Contraseña" required><button class="go">Desbloquear</button><p class="sub msg" role="status"></p></form>`;
-  q('form').onsubmit=async e=>{e.preventDefault(); const go=q('.go'),msg=q('.msg'),inp=q('input'); go.disabled=true; msg.textContent='Comprobando…'; inp.classList.remove('bad');
+  head('🔒 Acceso privado','Combos de habilidades');
+  const d=add('pn','<form><input type="password" autocomplete="off" autocapitalize="characters" placeholder="Contraseña" aria-label="Contraseña" required><button class="cd" style="--a:#3b82f6;padding:16px"><strong>Desbloquear</strong></button></form><p class="note msg" role="status"></p>','#3b82f6');
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault(); const go=q('form button'),inp=q('input'),msg=q('.msg'); go.disabled=true; inp.classList.remove('bad'); msg.textContent='Comprobando…';
     try{ items=await unlock(inp.value); step(); }
-    catch(x){ msg.textContent=!window.crypto?.subtle?'Abre la web con https.':x.name==='OperationError'?'Contraseña incorrecta':'No se pudo cargar combos.dat'; void inp.offsetWidth; inp.classList.add('bad'); go.disabled=false; }};
+    catch(x){ msg.textContent=!window.crypto?.subtle?'⚠️ Abre la web con https.':x.name==='OperationError'?'❌ Contraseña incorrecta':'⚠️ No se pudo cargar combos.dat'; void inp.offsetWidth; inp.classList.add('bad'); go.disabled=false; }};
 }
 function step(){
-  const n=ans.length; q('.back').hidden=n===0; root.scrollTop=0;
+  const n=ans.length; q('.back').hidden=n===0;
   if(n===Q.length) return build();
-  q('.body').innerHTML=`<p class="eb">Paso ${n+1} de ${Q.length}</p><div class="bar"><i style="width:${(n+1)/Q.length*100}%"></i></div><h2 style="margin-top:18px">${Q[n].t}</h2><hr>`;
-  Q[n].o.forEach(([v,icon,name,desc],i)=>{const b=document.createElement('button');b.type='button';b.className='op';b.style.animationDelay=i*70+'ms';b.innerHTML=`<em>${icon}</em><span><b>${name}</b><small>${desc}</small></span>`;b.onclick=()=>{ans.push(v);step()};q('.body').appendChild(b)});
+  head(Q[n].t,`Paso ${n+1} de ${Q.length}`);
+  const g=add('gr','');
+  Q[n].o.forEach(([v,color,name,desc],i)=>card(g,v,name,desc,color,i,b=>{ if(ans.length!==n||g.querySelector('.sel')) return; b.classList.add('sel'); timer=setTimeout(()=>{ans.push(v);step()},260); }));
 }
-function build(){
-  q('.body').innerHTML='<div class="spin"></div><h2>Armando tu combo…</h2>';
-  timer=setTimeout(result,1100);
-}
+function build(){ head('Armando tu combo','Un momento'); add('spin',''); timer=setTimeout(result,900); }
 function result(){
   const {name,parts,notes}=combo(ans), label=Q[1].o.find(o=>o[0]===ans[1])[2]+' · '+Q[0].o.find(o=>o[0]===ans[0])[2];
-  q('.body').innerHTML=`<p class="eb">${label}</p><h2>Combo «${name}»</h2><hr><div class="sum"></div>${notes.map(n=>`<p class="sub">${n}</p>`).join('')}<div class="list"></div><div class="act"><button class="go copy">Copiar combo</button><button class="gh again">Elegir otro estilo</button></div>`;
-  parts.forEach((nm,i)=>{const it=items.find(x=>x.name===nm), d=document.createElement('div');d.className='it';d.style.setProperty('--c',COL[i]);d.style.animationDelay=i*110+'ms';
-    d.innerHTML=`<button type="button" aria-expanded="false"><img class="th" src="${it.th}" alt=""><span><small>${ROLE[i]}</small><b>${nm}</b><u>${K[nm].map(x=>x[2]).join(' · ')}</u></span></button>`;
-    d.firstChild.onclick=e=>{const old=d.querySelector('.card'); if(old) old.remove(); else{const im=new Image();im.src=it.card;im.alt=nm;im.className='card';d.appendChild(im)} e.currentTarget.setAttribute('aria-expanded',!old)};
-    q('.list').appendChild(d)});
+  head(`Combo ${name}`,label);
+  if(notes.length) add('note',notes.join('<br>'));
+  parts.forEach((nm,i)=>{const it=items.find(x=>x.name===nm);
+    const d=add('pn',`<button type="button" class="it" aria-expanded="false"><img src="${it.th}" alt=""><span><small>${ROLE[i]}</small><strong>${nm}</strong><div class="ln">${K[nm].map(x=>x[2]).join(' · ')}</div></span></button>`,COL[i],i);
+    d.firstChild.onclick=e=>{const old=d.querySelector('.card'); if(old) old.remove(); else{const im=new Image();im.src=it.card;im.alt=nm;im.className='card';d.appendChild(im)} e.currentTarget.setAttribute('aria-expanded',!old)};});
   const all=parts.flatMap(p=>K[p].map(([c,v,t])=>({p,c,v,t})));
-  q('.sum').innerHTML=Object.entries(CAT).filter(([c])=>c!=='extra'&&all.some(x=>x.c===c)).map(([c,[title,u]],i)=>{const L=all.filter(x=>x.c===c), total=L.reduce((n,x)=>n+x.v,0);
-    return `<div class="st" style="animation-delay:${i*70}ms"><div><b>${title}</b>${total?`<em>${c==='def'?'−':'+'}${total}${u}</em>`:''}</div>${L.map(x=>`<p><i>${x.p}:</i> ${x.t}</p>`).join('')}</div>`}).join('')
-    +'<p class="sub">Los totales suman los porcentajes de las tarjetas con todas sus condiciones activas. El juego puede combinarlos distinto.</p>';
-  q('.again').onclick=()=>{ans=[];step()};
-  q('.copy').onclick=async e=>{const b=e.currentTarget; try{await navigator.clipboard.writeText('Combo '+name+' ('+label+')\n'+parts.map((p,i)=>ROLE[i]+': '+p).join('\n'));b.textContent='✓ Copiado'}catch(x){b.textContent='No se pudo copiar'} setTimeout(()=>b.textContent='Copiar combo',1800)};
+  add('hg','<h1>Lo que te da</h1>');
+  Object.entries(CAT).filter(([c])=>c!=='extra'&&all.some(x=>x.c===c)).forEach(([c,[title,u]],i)=>{const L=all.filter(x=>x.c===c), total=L.reduce((t,x)=>t+x.v,0);
+    add('pn',`<div class="st"><span>${title}</span>${total?`<em>${c==='def'?'−':'+'}${total}${u}</em>`:''}</div>${total?`<div class="br"><i style="width:${Math.min(100,total*2)}%"></i></div>`:''}${L.map(x=>`<div class="ln"><b>${x.p}:</b> ${x.t}</div>`).join('')}`,COL[i%6],i)});
+  add('note','Los totales suman los porcentajes de las tarjetas con todas sus condiciones activas. El juego puede combinarlos distinto.');
+  const g=add('gr','');
+  card(g,'nada','Copiar combo','','#10b981',0,async b=>{const t=b.querySelector('strong'); try{await navigator.clipboard.writeText('⚔️ Combo '+name+' ('+label+')\n'+parts.map((p,i)=>ROLE[i]+': '+p).join('\n'));t.textContent='Copiado'}catch(x){t.textContent='No se pudo copiar'} setTimeout(()=>t.textContent='Copiar combo',1800)}).classList.add('copy');
+  card(g,'espalda','Otro estilo','','#f97316',1,()=>{ans=[];step()}).classList.add('again');
 }
 document.addEventListener('click',e=>{
   if(!e.target.closest?.('#comboLockedBtn')) return;

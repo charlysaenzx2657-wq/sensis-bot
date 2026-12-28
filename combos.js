@@ -2,8 +2,8 @@
 (()=>{
 const Q=[
  {t:'¿Con quién juegas?',o:[['solo','#f97316','Solo','Todo depende de ti'],['duo','#10b981','Dúo','Tú y un compañero'],['squad','#3b82f6','Escuadra','Equipo completo']]},
- {t:'Estilo de juego',o:[['dano','#ef4444','Combate','Más daño'],['rush','#f97316','Rush','Entrar y presionar'],['sigilo','#10b981','Sigilo','Que no te vean'],['lejos','#3b82f6','Francotirador','Pegar de lejos'],['cadencia','#eab308','Cadencia','Disparar más rápido'],['correr','#06b6d4','Velocidad','Correr más'],['aguante','#8b5cf6','Resistencia','Recibir menos daño'],['sinbot','#14b8a6','Sin botiquines','Curación automática'],['ep','#a3e635','Energía PE','Romper chalecos'],['curar','#ec4899','Curación','Sostener la vida'],['paredes','#f59e0b','Romper paredes','Que la Gloo no salve'],['ver','#38bdf8','Rastreo','Ubicar al enemigo']]},
- {t:'¿Qué arma usas?',o:[['var','#8b5cf6','De todo','No cambia el combo'],['esc','#f97316','Escopeta','Cerca y rápido'],['rifle','#10b981','Rifle','Distancia media'],['franco','#3b82f6','Sniper o tirador','De lejos']]},
+ {t:'Estilo de juego',o:[['dano','#ef4444','Combate','Más daño'],['rush','#f97316','Rush','Entrar y presionar'],['sigilo','#10b981','Sigilo','Que no te vean'],['lejos','#3b82f6','Francotirador','Pegar de lejos'],['cadencia','#eab308','Cadencia','Disparar más rápido'],['correr','#06b6d4','Velocidad','Correr más'],['aguante','#8b5cf6','Resistencia','Recibir menos daño'],['sinbot','#14b8a6','Sin botiquines','Curación automática'],['ep','#a3e635','Energía PE','Romper chalecos'],['escudos','#22d3ee','Escudos','Muchos puntos de escudo'],['curar','#ec4899','Curación','Sostener la vida'],['paredes','#f59e0b','Romper paredes','Que la Gloo no salve'],['ver','#38bdf8','Rastreo','Ubicar al enemigo']]},
+ {t:'¿Con qué armas juegas?',o:[['var','#8b5cf6','De todo','No cambia el combo'],['cc','#f97316','Corta + corta','Escopeta y subfusil'],['cl','#ef4444','Corta + larga','Escopeta y sniper'],['ll','#3b82f6','Larga + larga','Sniper y tirador'],['mc','#10b981','Rifle + corta','Rifle y escopeta'],['ml','#eab308','Rifle + larga','Rifle y sniper']]},
  {t:'¿Qué te complica?',o:[['nada','#10b981','Nada','Mascota del combo'],['granada','#ef4444','Granadas','Menos explosivos'],['espalda','#f97316','Por la espalda','Protección trasera'],['marca','#eab308','Que me marquen','Marcas más cortas'],['curando','#ec4899','Curándome','Menos daño al curar']]}
 ];
 const I={
@@ -31,28 +31,31 @@ espalda:'M12.500 8c-2.650 0-5.050.990-6.900 2.600L2 7v9h9l-3.620-3.620c1.390-1.1
 marca:'M12 2a7 7 0 0 0-7 7c0 5.250 7 13 7 13s7-7.750 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z',
 curando:'M12 21.350 10.550 20.030C5.400 15.360 2 12.280 2 8.500 2 5.420 4.420 3 7.500 3c1.740 0 3.410.810 4.500 2.090C13.090 3.810 14.760 3 16.500 3 19.580 3 22 5.420 22 8.500c0 3.780-3.400 6.860-8.550 11.540zM11 7v3H8v2h3v3h2v-3h3v-2h-3V7z'
 };
-I.franco=I.lejos;
+I.cc=I.esc; I.cl=I.var; I.ll=I.lejos; I.mc=I.rifle; I.ml=I.rifle; I.escudos='M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5zm0 4 5 2.2V11c0 3.3-2.100 6.400-5 7.500-2.900-1.100-5-4.200-5-7.500V7.200z';
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
-const ARMA={esc:'Caroline',rifle:'Lila',franco:'Rafael'};
-const PET={granada:'Yeti',espalda:'Flash',marca:'Tigri Sensei',curando:'Moony'};
-// nombre del combo y [activa, pasiva x3, mascota, herramienta] para solo, dúo y escuadra. La 3.ª pasiva es la que cede su lugar a la del arma.
-const M='Martillo de mejora',S='Superbolsillos',E='Soporte de equipo',T='Mercado táctico';
-const C={
- sigilo:['Fantasma',['Morse','Rafael','Joseph','Kelly La Veloz','Don Cuack',S],['Morse','Rafael','Joseph','Dasha','Don Cuack',M],['Wukong','Rafael','Joseph','Moco Enigma','Don Cuack',T]],
- rush:['Relámpago',['Tatsuya','Jota','Dasha','Kelly La Veloz','Rockie',M],['Alok Renacido','Jota','Dasha','Kelly La Veloz','Rockie',M],['Alok Renacido','Jota','Luna','Kelly La Veloz','Rockie',M]],
- dano:['Verdugo',['Clu','Maro','Wolfrahh','Moco Enigma','Detective Pandita',M],['Clu','Maro','Wolfrahh','Moco Enigma','Detective Pandita',M],['Clu','Maro','Moco Enigma','Wolfrahh','Dragoncito',M]],
- cadencia:['Metralla',['Tatsuya','Dasha','Luna','Microchip de Jai','Rockie',M],['Alok Renacido','Dasha','Luna','Microchip de Jai','Rockie',M],['Xayne','Dasha','Luna','Nikita','Rockie',M]],
- correr:['Viento',['Alok Renacido','Kelly La Veloz','Di Bee','Joseph','Don Cuack',S],['Alok Renacido','Kelly La Veloz','Dasha','Joseph','Tiburoncin',S],['Alok Renacido','Kelly La Veloz','Di Bee','Joseph','Tiburoncin',E]],
- aguante:['Muralla',['Microchip de Chrono','Frey','Antonio','Hayato Rebelde','Robo',S],['Microchip de Chrono','Frey','Andrew El Imparable','Antonio','Robo',E],['Dimitri','Andrew El Imparable','Frey','Shani','Flash',E]],
- sinbot:['Inagotable',['Alok Renacido','Leon','Ford','Frey','Detective Pandita',S],['Alok Renacido','Leon','Ford','Frey','Detective Pandita',E],['Dimitri','Leon','Olivia','Frey','Colmillo',E]],
- ep:['Rompechalecos',['K','Kairos','Miguel','Microchip de JBiebs','Kactus',S],['K','Kairos','Microchip de JBiebs','Miguel','Kactus',M],['K','Kairos','Microchip de JBiebs','Miguel','Agente C',E]],
- curar:['Sanatorio',['Alok Renacido','Leon','Jota','Ford','Zorrito Espiritual',S],['Alok Renacido','Olivia','Thiva','Leon','Lutrino',E],['Dimitri','Olivia','Thiva','Kapella','Lutrino',E]],
- lejos:['Halcón',['Clu','Maro','Laura','Rafael','Bubo',M],['Clu','Maro','Laura','Moco Enigma','Bubo',M],['Clu','Maro','Moco Enigma','Laura','Dragoncito',T]],
- paredes:['Demolición',['Skyler','Rin','Paloma','Lila','Sr Wagger',M],['Skyler','Rin','Moco Enigma','Paloma','Sr Wagger',M],['Ignis','Rin','Moco Enigma','Nikita','Sr Wagger',T]],
- ver:['Radar',['Koda','Moco Enigma','Maro','Shirou','Dragoncito',S],['Koda','Moco Enigma','Shirou','Otho','Dragoncito',T],['Clu','Moco Enigma','Shirou','Otho','Bubo',T]]
-};
-// [categoría, % que suma en el total (0 = condicional o no sumable), lo que da según la tarjeta]
 const K={
+'Kenta':[['def',20,'Escudo con 20% menos daño por 8 s al soltar la tempestad. Enfría en 45 s'],['dan',0,'25 de daño y atraviesa paredes']],
+'Homero':[['dan',0,'Dron: 25 de daño y el rival dispara y corre 40% más lento 5 s. Enfría en 60 s']],
+'Steffie':[['def',0,'40 puntos de escudo temporales por 15 s y bloquea lanzables en 4 m']],
+'Kassie':[['vida',0,'Vínculo con un compañero: 3 PV/s para los dos, o curación instantánea']],
+'Oscar':[['dan',0,'Embestida: 25 de daño, empuja y rompe paredes. Enfría en 60 s']],
+'Ray':[['dan',0,'Marca a un enemigo y lo derriba cuando baja a 35 PV o menos']],
+'Nero':[['pared',0,'Crea una zona donde no se ponen paredes; los rivales pierden 6 PV/s']],
+'Ryden':[['info',0,'Araña que frena 80% y quita 10 PV/s por 4 s']],
+'Bestion':[['extra',0,'Lanzas granadas y otros objetos 30% más lejos']],
+'Orion':[['def',0,'3 s sin recibir daño mientras absorbes PV cercanos']],
+'Iris':[['pared',0,'Disparas a través de hasta 5 paredes y marcas detrás']],
+'A124':[['info',0,'Apaga las habilidades enemigas 10 s y quita 25 PV en 30 m']],
+'Santino':[['info',0,'Maniquí de 200 PV con el que cambias de posición']],
+'Álvaro El Explosivo':[['dan',0,'+25% de daño con explosivos y +10% de alcance']],
+'Suzy':[['extra',0,'Ganas monedas extra al eliminar marcados']],
+'Sonia':[['def',0,'Tras daño mortal, 0,4 s sin recibir daño y 2 s más de vida']],
+'Nairi':[['vida',0,'Tu pared se repara y cura 5 PV/s a compañeros']],
+'Luqueta':[['def',0,'+15 de escudo máximo por eliminación, hasta +45']],
+'Notora':[['vida',0,'En vehículo, 5 PV cada 2 s']],
+'Misha':[['def',0,'En vehículo, 20% menos daño y 10% más rápido']],
+'Maxim':[['vida',0,'Comes hongos y usas botiquín 25% más rápido']],
+'Kla':[['dan',0,'+400% de daño con el puño']],
 'Morse':[['vel',20,'Sigilo hasta 13 s: +20% de velocidad y no te ven a más de 12 m. No puedes disparar'],['def',0,'+25 puntos de escudo temporales']],
 'Wukong':[['info',0,'Te vuelves arbusto 10 s (5% más lento). Se reinicia al derribar']],
 'Alok Renacido':[['vel',15,'+15% de velocidad durante 10 s'],['vida',0,'5 PV/s por 10 s = 50 PV (25% de tu vida). Enfría en 45 s']],
@@ -122,13 +125,43 @@ const K={
 const CAT={vel:['👟 Velocidad','%'],cad:['⚡ Cadencia','%'],dan:['💥 Daño y puntería','%'],def:['🛡️ Resistencia','%'],vida:['❤️ Vida (tienes 200 PV)',''],pe:['🔋 PE',''],pared:['🧱 Contra paredes',''],info:['👁️ Información',''],extra:['🎁 Extras','']};
 const ROLE=['Activa','Pasiva','Pasiva','Pasiva','Mascota','Herramienta'];
 const COL=['#ef4444','#f97316','#10b981','#3b82f6','#8b5cf6','#eab308'];
-function combo([team,goal,gun,pain]){
-  const row=C[goal], parts=[...row[{solo:1,duo:2,squad:3}[team]]], notes=[];
-  const swap=(i,nm,why)=>{ if(nm&&!parts.includes(nm)){ notes.push(`${nm} entra por ${parts[i]} ${why}`); parts[i]=nm; } };
-  swap(3,ARMA[gun],'por tu arma'); swap(4,PET[pain],'por lo que te complica');
-  return {name:row[0],parts,notes};
+// Por estilo: a = activas que dan el efecto, pick = activas recomendadas si ninguna lo da,
+// p = pasivas que dan el efecto, f = ayudas extra para completar, m = mascotas, h = herramienta
+const M='Martillo de mejora',S='Superbolsillos',E='Soporte de equipo',T='Mercado táctico';
+const C={
+ dano:{n:'Verdugo',a:['Kenta','Homero','Ignis'],p:['Maro','Wolfrahh','Hayato Rebelde','Kelly La Veloz','Kairos'],f:['Moco Enigma','Miguel','Jota'],m:['Detective Pandita','Dragoncito'],h:M},
+ rush:{n:'Relámpago',a:['Tatsuya','Alok Renacido','Oscar'],p:['Kelly La Veloz','Dasha','Jota','Luna'],f:['Frey','Ford'],m:['Rockie','Tiburoncin'],h:M},
+ sigilo:{n:'Fantasma',a:['Morse','Wukong','Santino'],p:['Rafael','Joseph'],f:['Kelly La Veloz','Di Bee','Dasha'],m:['Don Cuack','Tigri Sensei'],h:S},
+ lejos:{n:'Halcón',pick:[['Clu','Te dice dónde están antes de apuntar'],['Koda','Revela a los que se cubren'],['Iris','Dispara a través de sus paredes']],p:['Maro','Laura','Rafael'],f:['Moco Enigma','Shirou'],m:['Bubo','Dragoncito'],h:M},
+ cadencia:{n:'Metralla',pick:[['Alok Renacido','Más velocidad y vida mientras disparas'],['Tatsuya','Impulso para quedar en buena posición'],['Xayne','Escudo para aguantar el tiroteo']],p:['Dasha','Luna'],f:['Microchip de Jai','Nikita','Jota'],m:['Rockie','Detective Pandita'],h:M},
+ correr:{n:'Viento',a:['Alok Renacido','Koda','Clu'],p:['Kelly La Veloz','Dasha','Joseph','Di Bee','Luna'],f:['Leon','Jota'],m:['Don Cuack','Tiburoncin'],h:S},
+ aguante:{n:'Muralla',a:['Steffie','Kenta','Xayne'],p:['Frey','Andrew El Imparable','Hayato Rebelde','Microchip de JBiebs','Wolfrahh'],f:['Antonio','Ford'],m:['Flash','Moony','Yeti','Robo'],h:S},
+ escudos:{n:'Coraza',a:['Xayne','Steffie','Morse'],p:['Antonio','Luqueta','Shani'],f:['Frey','Ford','Andrew El Imparable'],m:['Robo','Flash'],h:E},
+ sinbot:{n:'Inagotable',a:['Alok Renacido','Dimitri','Kassie'],p:['Leon','Ford','Jota','Nairi'],f:['Frey','Microchip de JBiebs'],m:['Detective Pandita','Colmillo'],h:S},
+ curar:{n:'Sanatorio',a:['Dimitri','Alok Renacido','Kassie'],p:['Olivia','Leon','Ford','Jota','Thiva','Kapella'],f:['Maxim','Frey'],m:['Zorrito Espiritual','Lutrino','Detective Pandita'],h:E},
+ ep:{n:'Rompechalecos',a:['K'],p:['Kairos','Miguel','Microchip de JBiebs'],f:['Frey','Jota','Leon'],m:['Kactus','Agente C','Colmillo'],h:S},
+ paredes:{n:'Demolición',a:['Skyler','Ignis','Oscar'],p:['Rin','Paloma'],f:['Nikita','Moco Enigma','Lila','Microchip de Jai'],m:['Sr Wagger','Bestion'],h:T},
+ ver:{n:'Radar',a:['Koda','Clu','Iris'],p:['Moco Enigma','Shirou','Otho'],f:['Maro','Di Bee'],m:['Dragoncito','Bubo'],h:T}
+};
+const ARMA={cc:['Caroline'],cl:['Caroline','Rafael'],ll:['Rafael','Laura'],mc:['Lila','Caroline'],ml:['Lila','Laura']};
+const PET={granada:'Yeti',espalda:'Flash',marca:'Tigri Sensei',curando:'Moony'};
+const DE_EQUIPO=['Thiva','Kapella','Kassie','Nairi'];
+const rot=(l,n)=>l.length?l.map((_,i)=>l[(i+n)%l.length]):l;
+function combo([team,goal,gun,pain],v=0,elegida){
+  const R=C[goal], ok=x=>team!=='solo'||!DE_EQUIPO.includes(x), notes=[];
+  const acts=(R.a||[]).filter(ok);
+  const act=R.pick?(elegida===undefined?R.pick[0][0]:elegida):acts[v%acts.length];
+  // primero las que dan el efecto; las ayudas (y las de tu arma) solo rellenan lo que sobre
+  let core=R.p.filter(ok); if(goal==='correr'&&['cc','cl','mc'].includes(gun)) core=['Caroline',...core];
+  const slots=act?3:4, pas=rot(core,v).slice(0,slots);
+  const armas=(ARMA[gun]||[]).filter(x=>!pas.includes(x)), extra=[];
+  for(const x of [...rot(armas,v),...rot(R.f.filter(ok),v)]){ if(pas.length>=slots) break; if(!pas.includes(x)){ pas.push(x); extra.push(x); } }
+  if(extra.length) notes.push(`Ayuda extra: ${extra.join(', ')} (ya no hay más que den justo lo que pediste)`);
+  if(armas.length&&!extra.some(x=>armas.includes(x))) notes.push('Tu arma no cambia nada: todo el combo va a lo que pediste');
+  const pet=PET[pain]||rot(R.m,v)[0];
+  return {name:R.n,parts:[...(act?[act]:[]),...pas,pet,R.h],notes};
 }
-let items=null, ans=[], root, taps=0, last=0, timer;
+let cur=null, items=null, ans=[], root, taps=0, last=0, timer, v=0, elegida, now=null;
 const q=s=>root.querySelector(s);
 const CSS=`
 #cx{position:fixed;inset:0;z-index:100000;overflow-y:auto;overflow-x:hidden;background:#0d1015;color:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;animation:cxIn .35s ease}
@@ -149,7 +182,7 @@ const CSS=`
 #cx .it{display:flex;gap:14px;align-items:center;width:100%;margin:0;padding:0;background:none;border:0;color:#fff;text-align:left;cursor:pointer}#cx .it img{width:66px;height:66px;flex-shrink:0;border-radius:18px;border:2px solid var(--a);box-shadow:0 4px 14px color-mix(in srgb,var(--a) 45%,transparent)}
 #cx .it small{display:block;color:var(--a);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}#cx .it strong{display:block;font-size:1rem;letter-spacing:.5px;text-transform:uppercase}#cx .ln{font-size:12px;color:#ffffffb3;line-height:1.5;margin-top:4px}
 #cx .card{display:block;width:100%;margin-top:12px;border-radius:14px;animation:cxIn .3s}#cx .st{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:13px}#cx .st em{font-style:normal;font-size:22px;color:var(--a)}
-#cx .br{height:6px;border-radius:9px;background:#ffffff14;margin:8px 0 4px;overflow:hidden}#cx .br i{display:block;height:100%;background:var(--a);box-shadow:0 0 10px var(--a);animation:cxBar .9s ease both}#cx .note{text-align:center;font-size:12px;color:#ffffff8c;line-height:1.5;margin:0}
+#cx .chg{margin-top:10px;width:100%;padding:9px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff0d;color:#fff;font-weight:700;font-size:12px;cursor:pointer}#cx .br{height:6px;border-radius:9px;background:#ffffff14;margin:8px 0 4px;overflow:hidden}#cx .br i{display:block;height:100%;background:var(--a);box-shadow:0 0 10px var(--a);animation:cxBar .9s ease both}#cx .note{text-align:center;font-size:12px;color:#ffffff8c;line-height:1.5;margin:0}
 #cx form{display:flex;flex-direction:column;gap:14px}#cx input{width:100%;padding:16px;text-align:center;letter-spacing:3px;font-size:16px;color:#fff;border-radius:18px;border:1.5px solid #ffffff40;background:#ffffff0d;outline:0;box-sizing:border-box}
 #cx .bad{animation:cxShake .4s}#cx .spin{width:64px;height:64px;margin:12vh auto;border-radius:18px;border:2px solid #3b82f6;box-shadow:0 0 30px #3b82f688;animation:cxSpin 1s ease-in-out infinite}
 @keyframes cxIn{from{opacity:0}}@keyframes cxUp{from{opacity:0;transform:translateY(20px)}}@keyframes cxBar{from{width:0}}@keyframes cxFloat{to{transform:translate(20px,-25px) scale(1.1)}}@keyframes cxSpin{to{transform:rotate(360deg)}}@keyframes cxShake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
@@ -171,7 +204,7 @@ function open_(){
   root.innerHTML=`<div class="lights"><i style="--l:#ef4444;top:6%;left:-90px"></i><i style="--l:#f97316;top:4%;right:-90px;animation-delay:-2s"></i><i style="--l:#10b981;bottom:4%;left:-90px;animation-delay:-4s"></i><i style="--l:#3b82f6;bottom:6%;right:-90px;animation-delay:-6s"></i></div><div class="wrap"><div class="top"><button class="rb back" aria-label="Atrás" hidden>‹</button><span></span><button class="rb x" aria-label="Cerrar">✕</button></div><div class="hg"><h1></h1><p></p></div><div class="body"></div></div>`;
   document.body.appendChild(root);
   q('.x').onclick=()=>{clearTimeout(timer);root.remove()};
-  q('.back').onclick=()=>{clearTimeout(timer);ans.pop();step()};
+  q('.back').onclick=()=>{clearTimeout(timer); if(now){now=null; if(!C[ans[1]].pick||!q('.body .pick-s')) return show(); } ans.pop(); step()};
   ans=[]; items?step():lock();
 }
 function head(title,sub){ q('.hg h1').textContent=title; q('.hg p').textContent=sub; q('.body').replaceChildren(); root.scrollTop=0; }
@@ -188,28 +221,70 @@ function lock(){
     catch(x){ msg.textContent=!window.crypto?.subtle?'⚠️ Abre la web con https.':x.name==='OperationError'?'❌ Contraseña incorrecta':'⚠️ No se pudo cargar combos.dat'; void inp.offsetWidth; inp.classList.add('bad'); go.disabled=false; }};
 }
 function step(){
-  const n=ans.length; q('.back').hidden=n===0;
-  if(n===Q.length) return build();
+  const n=ans.length; q('.back').hidden=n===0; now=null;
+  if(n===Q.length){ v=0; elegida=undefined; return C[ans[1]].pick?chooseActive():build(); }
   head(Q[n].t,`Paso ${n+1} de ${Q.length}`);
   const g=add('gr','');
-  Q[n].o.forEach(([v,color,name,desc],i)=>card(g,v,name,desc,color,i,b=>{ if(ans.length!==n||g.querySelector('.sel')) return; b.classList.add('sel'); timer=setTimeout(()=>{ans.push(v);step()},260); }));
+  Q[n].o.forEach(([val,color,name,desc],i)=>card(g,val,name,desc,color,i,b=>{ if(ans.length!==n||g.querySelector('.sel')) return; b.classList.add('sel'); timer=setTimeout(()=>{ans.push(val);step()},260); }));
 }
-function build(){ head('Armando tu combo','Un momento'); add('spin',''); timer=setTimeout(result,900); }
-function result(){
-  const {name,parts,notes}=combo(ans), label=Q[1].o.find(o=>o[0]===ans[1])[2]+' · '+Q[0].o.find(o=>o[0]===ans[0])[2];
-  head(`Combo ${name}`,label);
-  if(notes.length) add('note',notes.join('<br>'));
-  parts.forEach((nm,i)=>{const it=items.find(x=>x.name===nm);
-    const d=add('pn',`<button type="button" class="it" aria-expanded="false"><img src="${it.th}" alt=""><span><small>${ROLE[i]}</small><strong>${nm}</strong><div class="ln">${K[nm].map(x=>x[2]).join(' · ')}</div></span></button>`,COL[i],i);
-    d.firstChild.onclick=e=>{const old=d.querySelector('.card'); if(old) old.remove(); else{const im=new Image();im.src=it.card;im.alt=nm;im.className='card';d.appendChild(im)} e.currentTarget.setAttribute('aria-expanded',!old)};});
-  const all=parts.flatMap(p=>K[p].map(([c,v,t])=>({p,c,v,t})));
+const item=nm=>items.find(x=>x.name===nm);
+const info=nm=>K[nm]?K[nm].map(x=>x[2]).join(' · '):'';
+function row(nm,label,color,i,sub){
+  return add('pn',`<button type="button" class="it"><img src="${item(nm).th}" alt=""><span><small>${label}</small><strong>${nm}</strong><div class="ln">${sub||info(nm)}</div></span></button>`,color,i);
+}
+function chooseActive(){
+  head('Elige tu activa','Ninguna da justo ese efecto: estas convienen');
+  add('pick-s','');
+  C[ans[1]].pick.forEach(([nm,why],i)=>row(nm,'★ Recomendada',COL[i],i,why+'. '+info(nm)).firstChild.onclick=()=>{elegida=nm;build()});
+  const g=add('gr','');
+  card(g,'nada','Sin activa','4 pasivas','#8b5cf6',0,()=>{elegida=null;build()}).classList.add('none');
+}
+function build(){ head('Armando tu combo','Un momento'); add('spin',''); timer=setTimeout(()=>{ now=null; cur=combo(ans,v,elegida); show(); },700); }
+const label=()=>Q[1].o.find(o=>o[0]===ans[1])[2]+' · '+Q[0].o.find(o=>o[0]===ans[0])[2];
+const skills=()=>cur.parts.length-2;
+const role=i=>i>=skills()?(i===skills()?'Mascota':'Herramienta'):(item(cur.parts[i]).t==='a'?'Activa':'Pasiva');
+function show(){
+  now=null; q('.back').hidden=false;
+  head(`Combo ${cur.name}`,label());
+  if(cur.notes.length) add('note',cur.notes.join('<br>'));
+  cur.parts.forEach((nm,i)=>{
+    const d=row(nm,role(i),COL[i%6],i);
+    d.firstChild.onclick=()=>{const old=d.querySelector('.card'); if(old) return old.remove(); const im=new Image();im.src=item(nm).card;im.alt=nm;im.className='card';d.appendChild(im)};
+    if(i<skills()){ const c=document.createElement('button'); c.type='button'; c.className='chg'; c.textContent='🔁 Cambiar'; c.onclick=()=>swap(i); d.appendChild(c); }
+  });
+  const all=cur.parts.flatMap(p=>(K[p]||[]).map(([c,n,t])=>({p,c,n,t})));
   add('hg','<h1>Lo que te da</h1>');
-  Object.entries(CAT).filter(([c])=>c!=='extra'&&all.some(x=>x.c===c)).forEach(([c,[title,u]],i)=>{const L=all.filter(x=>x.c===c), total=L.reduce((t,x)=>t+x.v,0);
+  Object.entries(CAT).filter(([c])=>c!=='extra'&&all.some(x=>x.c===c)).forEach(([c,[title,u]],i)=>{const L=all.filter(x=>x.c===c), total=L.reduce((t,x)=>t+x.n,0);
     add('pn',`<div class="st"><span>${title}</span>${total?`<em>${c==='def'?'−':'+'}${total}${u}</em>`:''}</div>${total?`<div class="br"><i style="width:${Math.min(100,total*2)}%"></i></div>`:''}${L.map(x=>`<div class="ln"><b>${x.p}:</b> ${x.t}</div>`).join('')}`,COL[i%6],i)});
   add('note','Los totales suman los porcentajes de las tarjetas con todas sus condiciones activas. El juego puede combinarlos distinto.');
   const g=add('gr','');
-  card(g,'nada','Copiar combo','','#10b981',0,async b=>{const t=b.querySelector('strong'); try{await navigator.clipboard.writeText('⚔️ Combo '+name+' ('+label+')\n'+parts.map((p,i)=>ROLE[i]+': '+p).join('\n'));t.textContent='Copiado'}catch(x){t.textContent='No se pudo copiar'} setTimeout(()=>t.textContent='Copiar combo',1800)}).classList.add('copy');
-  card(g,'espalda','Otro estilo','','#f97316',1,()=>{ans=[];step()}).classList.add('again');
+  card(g,'cadencia','Generar de nuevo','Combo diferente','#10b981',0,()=>{v++;build()}).classList.add('regen');
+  card(g,'ver','Paso a paso','Qué hace cada uno','#3b82f6',1,()=>tour(0)).classList.add('tour');
+  card(g,'nada','Copiar combo','','#eab308',2,async b=>{const t=b.querySelector('strong'); try{await navigator.clipboard.writeText('⚔️ Combo '+cur.name+' ('+label()+')\n'+cur.parts.map((p,i)=>role(i)+': '+p).join('\n'));t.textContent='Copiado'}catch(x){t.textContent='No se pudo copiar'} setTimeout(()=>t.textContent='Copiar combo',1800)});
+  card(g,'espalda','Otro estilo','','#f97316',3,()=>{ans=[];step()}).classList.add('again');
+}
+function tour(i){
+  const nm=cur.parts[i]; now='tour';
+  head(nm,`${role(i)} · ${i+1} de ${cur.parts.length}`);
+  const d=add('pn',`<img class="card" style="margin:0" src="${item(nm).card}" alt="${nm}">`,COL[i%6]);
+  (K[nm]||[]).forEach(([c,n,t],k)=>add('pn',`<div class="st"><span>${CAT[c][0]}</span>${n?`<em>${c==='def'?'−':'+'}${n}${CAT[c][1]}</em>`:''}</div><div class="ln">${t}</div>`,COL[i%6],k+1));
+  const g=add('gr','');
+  if(i>0) card(g,'espalda','Anterior','','#8b5cf6',0,()=>tour(i-1));
+  card(g,i<cur.parts.length-1?'correr':'nada',i<cur.parts.length-1?'Siguiente':'Ver combo','','#10b981',1,()=>i<cur.parts.length-1?tour(i+1):show()).classList.add('next');
+}
+function swap(i){
+  now='swap';
+  const old=cur.parts[i], R=C[ans[1]];
+  const rec=[...(R.a||[]),...(R.pick||[]).map(x=>x[0]),...R.p];
+  const hayOtra=cur.parts.some((p,k)=>k!==i&&k<skills()&&item(p).t==='a');
+  head(`Cambiar ${old}`,hayOtra?'Ya tienes 1 activa: elige una pasiva':'Elige una activa o una pasiva');
+  [['a','Activas'],['p','Pasivas']].forEach(([t,title])=>{
+    if(t==='a'&&hayOtra) return;
+    add('note',title+' · ★ va con tu estilo');
+    items.filter(x=>x.t===t&&!cur.parts.includes(x.name)).sort((a,b)=>rec.includes(b.name)-rec.includes(a.name)).forEach(x=>{
+      row(x.name,(rec.includes(x.name)?'★ ':'')+(t==='a'?'Activa':'Pasiva'),t==='a'?'#10b981':'#3b82f6',0).firstChild.onclick=()=>{cur.parts[i]=x.name; cur.notes=[`Cambiaste ${old} por ${x.name}`]; show()};
+    });
+  });
 }
 document.addEventListener('click',e=>{
   if(!e.target.closest?.('#comboLockedBtn')) return;

@@ -1,4 +1,4 @@
-/* Combos de habilidades: sección oculta. Se abre con 3 toques en el botón Combos del feed; el contenido está cifrado en combos.dat */
+/* Combos de habilidades: se abre desde el botón del feed o desde el anuncio. Imágenes en combos.dat */
 (()=>{
 const Q=[
  {t:'¿Con quién juegas?',o:[['solo','#f97316','Solo','Todo depende de ti'],['duo','#10b981','Dúo','Tú y un compañero'],['squad','#3b82f6','Escuadra','Equipo completo']]},
@@ -161,7 +161,7 @@ function combo([team,goal,gun,pain],v=0,elegida){
   const pet=PET[pain]||rot(R.m,v)[0];
   return {name:R.n,parts:[...(act?[act]:[]),...pas,pet,R.h],notes};
 }
-let cur=null, items=null, ans=[], root, taps=0, last=0, timer, v=0, elegida, now=null;
+let cur=null, items=null, ans=[], root, timer, v=0, elegida, now=null;
 const q=s=>root.querySelector(s);
 const CSS=`
 #cx{position:fixed;inset:0;z-index:100000;overflow-y:auto;overflow-x:hidden;background:#0d1015;color:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;animation:cxIn .35s ease}
@@ -187,12 +187,9 @@ const CSS=`
 #cx .bad{animation:cxShake .4s}#cx .spin{width:64px;height:64px;margin:12vh auto;border-radius:18px;border:2px solid #3b82f6;box-shadow:0 0 30px #3b82f688;animation:cxSpin 1s ease-in-out infinite}
 @keyframes cxIn{from{opacity:0}}@keyframes cxUp{from{opacity:0;transform:translateY(20px)}}@keyframes cxBar{from{width:0}}@keyframes cxFloat{to{transform:translate(20px,-25px) scale(1.1)}}@keyframes cxSpin{to{transform:rotate(360deg)}}@keyframes cxShake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 @media(prefers-reduced-motion:reduce){#cx,#cx *{animation:none!important}}`;
-async function unlock(pass){
-  const r=await fetch('combos.dat?v=1'); if(!r.ok) throw new Error('archivo');
-  const raw=new Uint8Array(await r.arrayBuffer());
-  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass.toUpperCase().replace(/[^A-Z0-9]/g,'')),'PBKDF2',false,['deriveKey']);
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:raw.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-  const d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},key,raw.slice(28)));
+async function load(){
+  const r=await fetch('combos.dat?v=2'); if(!r.ok) throw new Error('archivo');
+  const d=new Uint8Array(await r.arrayBuffer());
   const n=new DataView(d.buffer).getUint32(0), meta=JSON.parse(new TextDecoder().decode(d.slice(4,4+n)));
   let o=4+n; const url=(len,type)=>{const u=URL.createObjectURL(new Blob([d.slice(o,o+len)],{type}));o+=len;return u};
   return meta.map(([t,name,a,b])=>({t,name,card:url(a,'image/avif'),th:url(b,'image/webp')}));
@@ -205,7 +202,7 @@ function open_(){
   document.body.appendChild(root);
   q('.x').onclick=()=>{clearTimeout(timer);root.remove()};
   q('.back').onclick=()=>{clearTimeout(timer); if(now){now=null; if(!C[ans[1]].pick||!q('.body .pick-s')) return show(); } ans.pop(); step()};
-  ans=[]; items?step():lock();
+  ans=[]; items?step():start();
 }
 function head(title,sub){ q('.hg h1').textContent=title; q('.hg p').textContent=sub; q('.body').replaceChildren(); root.scrollTop=0; }
 function add(cls,html,color,i=0){ const d=document.createElement('div'); d.className=cls; if(color) d.style.setProperty('--a',color); d.style.animationDelay=i*70+'ms'; d.innerHTML=html; q('.body').appendChild(d); return d; }
@@ -213,12 +210,10 @@ function card(grid,icon,name,desc,color,i,fn){
   const b=document.createElement('button'); b.type='button'; b.className='cd'; b.style.setProperty('--a',color); b.style.animationDelay=i*50+'ms';
   b.innerHTML=`${svg(icon)}<strong>${name}</strong>${desc?`<small>${desc}</small>`:''}`; b.onclick=()=>fn(b); grid.appendChild(b); return b;
 }
-function lock(){
-  head('🔒 Acceso privado','Combos de habilidades');
-  const d=add('pn','<form><input type="password" autocomplete="off" autocapitalize="characters" placeholder="Contraseña" aria-label="Contraseña" required><button class="cd" style="--a:#3b82f6;padding:16px"><strong>Desbloquear</strong></button></form><p class="note msg" role="status"></p>','#3b82f6');
-  d.querySelector('form').onsubmit=async e=>{e.preventDefault(); const go=q('form button'),inp=q('input'),msg=q('.msg'); go.disabled=true; inp.classList.remove('bad'); msg.textContent='Comprobando…';
-    try{ items=await unlock(inp.value); step(); }
-    catch(x){ msg.textContent=!window.crypto?.subtle?'⚠️ Abre la web con https.':x.name==='OperationError'?'❌ Contraseña incorrecta':'⚠️ No se pudo cargar combos.dat'; void inp.offsetWidth; inp.classList.add('bad'); go.disabled=false; }};
+async function start(){
+  head('⚔️ Combos','Cargando…'); add('spin','');
+  try{ items=await load(); step(); }
+  catch(x){ head('⚠️ No se pudo cargar','Revisa tu conexión'); card(add('gr',''),'cadencia','Reintentar','','#3b82f6',0,()=>start()); }
 }
 function step(){
   const n=ans.length; q('.back').hidden=n===0; now=null;
@@ -286,9 +281,25 @@ function swap(i){
     });
   });
 }
-document.addEventListener('click',e=>{
-  if(!e.target.closest?.('#comboLockedBtn')) return;
-  const now=Date.now(); taps=now-last<700?taps+1:1; last=now;
-  if(taps===3){taps=0;open_();}
-},true);
+document.addEventListener('click',e=>{ if(e.target.closest?.('#comboLockedBtn')) open_(); },true);
+
+// ── Anuncio (una sola vez): espera a que la persona haya entrado y no haya otra ventana encima ──
+const VISTO='sg_combos_anuncio';
+const visible=id=>{const el=document.getElementById(id); if(!el) return false; const c=getComputedStyle(el); return c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>0.05&&c.pointerEvents!=='none';};
+const ocupado=()=>['splashScreen','loginScreen','tutDim','tutTooltip','tutSkipModal'].some(visible)||!!document.querySelector('[id$="Modal"].show')||!!document.getElementById('cx');
+function anuncio(){
+  if(!document.getElementById('cxCss')){const t=document.createElement('style');t.id='cxCss';t.textContent=CSS;document.head.append(t);}
+  const a=document.createElement('div'); a.id='cxAd'; a.setAttribute('translate','no');
+  a.innerHTML=`<style>#cxAd{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:#000b;font-family:'Segoe UI',system-ui,sans-serif;animation:cxIn .3s}
+#cxAd .b{position:relative;width:100%;max-width:340px;padding:28px 22px 18px;text-align:center;color:#fff;border-radius:24px;border:1.5px solid #ffffff40;background:linear-gradient(145deg,#1d2433,#0d1015);box-shadow:0 20px 60px #000a,0 0 40px #3b82f644,inset 0 1px 1px #ffffff59;animation:cxUp .45s backwards}
+#cxAd .i{font-size:52px;line-height:1}#cxAd h2{margin:12px 0 6px;font-size:1.25rem;letter-spacing:1px;text-transform:uppercase}#cxAd p{margin:0 0 18px;font-size:13.5px;line-height:1.5;color:#ffffffb3}
+#cxAd button{display:block;width:100%;border:0;cursor:pointer;font:inherit;color:#fff}#cxAd .go{padding:15px;border-radius:16px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:linear-gradient(100deg,#ef4444,#f97316,#3b82f6)}#cxAd .no{margin-top:8px;padding:10px;background:none;color:#ffffff8c;font-size:13px}</style>
+<div class="b" role="dialog" aria-modal="true"><div class="i">⚔️</div><h2>¡Ya están disponibles los combos!</h2><p>Arma tu combo de habilidades según cómo juegas, tus armas y lo que quieres mejorar.</p><button class="go">Generar mi combo</button><button class="no">Ahora no</button></div>`;
+  const cerrar=()=>{try{localStorage.setItem(VISTO,'1')}catch(e){} a.remove();};
+  a.querySelector('.no').onclick=cerrar;
+  a.querySelector('.go').onclick=()=>{cerrar();open_();};
+  document.body.appendChild(a);
+}
+let visto=false; try{visto=localStorage.getItem(VISTO)==='1'}catch(e){}
+if(!visto){ let libre=0; const t=setInterval(()=>{ libre=ocupado()?0:libre+1; if(libre>=4){clearInterval(t);anuncio();} },700); }
 })();

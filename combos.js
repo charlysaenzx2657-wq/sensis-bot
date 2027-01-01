@@ -246,7 +246,7 @@ function menu(){
   const g=add('gr','');
   card(g,'dano','Generar combo','Te armo uno','#f97316',0,()=>{modo='generar';step()}).classList.add('m-gen');
   card(g,'aguante','Mejorar combo','Revisa el tuyo','#10b981',1,()=>{modo='mejorar';mine()}).classList.add('m-mej');
-  add('note','Al generar, el nombre del combo y para qué sirve se publican en EN VIVO con tu apodo (máximo 2 al día).');
+  add('note','Al generar, el nombre del combo, para qué sirve y las imágenes de sus piezas se publican en EN VIVO con tu apodo (máximo 2 al día).');
 }
 const HUECO=['Habilidad 1','Habilidad 2','Habilidad 3','Habilidad 4','Mascota','Herramienta'];
 function mine(){
@@ -301,7 +301,7 @@ let aviso='';
 // Se publica solo al generar (no en "Generar de nuevo", que repetiría la misma tarjeta). Generar es ilimitado.
 function publicar(){
   const goal=ans[1], mio=cur; if(!window.sgPublicarCombo) return;
-  window.sgPublicarCombo(goal).then(r=>{
+  window.sgPublicarCombo(goal,mio.parts).then(r=>{
     aviso=r==='ok'?'📤 Publicado en EN VIVO':r==='limite'?'Ya publicaste 2 combos hoy. Puedes seguir generando los que quieras.':'No se pudo publicar en EN VIVO';
     if(cur===mio&&!now&&q('.pub')) q('.pub').textContent=aviso;
   });

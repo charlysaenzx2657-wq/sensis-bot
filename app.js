@@ -118,8 +118,18 @@ function _feedWrite(data,id){
 }
 // ── Combos en el feed: se publican solos, máximo 2 por usuario al día (las reglas lo exigen) ──
 const _COMBOS={dano:['Verdugo','hacer más daño'],rush:['Relámpago','rushear'],sigilo:['Fantasma','moverse en sigilo'],lejos:['Halcón','pegar de lejos'],cadencia:['Metralla','disparar más rápido'],correr:['Viento','correr más'],aguante:['Muralla','resistir balas'],escudos:['Coraza','tener más escudo'],sinbot:['Inagotable','jugar sin botiquines'],ep:['Rompechalecos','usar los PE'],curar:['Sanatorio','curarse'],paredes:['Demolición','romper paredes'],ver:['Radar','rastrear enemigos']};
+// Mismo orden que las miniaturas de combos-iconos.webp (10 por fila)
+const _PIEZAS=["Alok Renacido","Kenta","Wukong","Skyler","Homero","Kassie","Koda","Microchip de Chrono","Oscar","Ray","Morse","Nero","Ryden","Ignis","Orion","Tatsuya","Iris","Xayne","Dimitri","K","Clu","Steffie","A124","Santino","Moco Enigma","Kairos","Maro","Laura","Frey","Álvaro El Explosivo","Hayato Rebelde","Kelly La Veloz","Andrew El Imparable","Rin","Lila","Suzy","Sonia","Luna","Di Bee","Otho","Thiva","Leon","Nairi","Shirou","Microchip de Jai","Microchip de JBiebs","Wolfrahh","Dasha","Luqueta","Jota","Kapella","Notora","Joseph","Shani","Rafael","Antonio","Caroline","Miguel","Paloma","Kla","Misha","Maxim","Nikita","Ford","Olivia","Dragoncito","Pantera Nocturna","Detective Pandita","Shiba","Zorrito Espiritual","Robo","Lutrino","Falco","Sr Wagger","Rockie","Bestion","Draki","Moony","Don Cuack","Tigri Sensei","Agente C","Yeti","Flash","Zasil","Tiburoncin","Bubo","Colmillo","Kactus","Martillo de mejora","Mercado táctico","Soporte de equipo","Superbolsillos"];
+function _comboIconos(parts){
+  if(!Array.isArray(parts)) return "";
+  const c=["#ef4444","#f97316","#10b981","#3b82f6","#8b5cf6","#eab308"];
+  return "<div style='display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0;'>"+parts.slice(0,6).map((v,k)=>{
+    const i=Math.floor(Number(v)); if(!(i>=0&&i<_PIEZAS.length)) return "";
+    return `<div role="img" aria-label="${_h(_PIEZAS[i])}" title="${_h(_PIEZAS[i])}" style="aspect-ratio:1;border-radius:10px;border:1.5px solid ${c[k]};background:url(combos-iconos.webp?v=1) ${i%10*100/9}% ${Math.floor(i/10)*100/9}% / 1000% 1000%;"></div>`;
+  }).join("")+"</div>";
+}
 let _comboCola=Promise.resolve();
-window.sgPublicarCombo=goal=>{
+window.sgPublicarCombo=(goal,piezas)=>{
   const p=_comboCola.then(async()=>{
     const u=auth.currentUser;
     if(!u||!nickname||!_COMBOS[goal]) return "error";
@@ -128,7 +138,8 @@ window.sgPublicarCombo=goal=>{
     const me=await getDoc(doc(db,_C.u(),nickname)), ud=me.exists()?me.data():{};
     for(const k of [1,2]){
       if((await getDoc(doc(db,_C.f(),base+k))).exists()) continue;
-      await _feedPost({type:"combo",nickname,uid:u.uid,goal,creatorVerified:ud.creatorVerified===true,streak:ud.streak||0,ts:serverTimestamp()},base+k);
+      const parts=(piezas||[]).map(x=>_PIEZAS.indexOf(x));
+      await _feedPost({type:"combo",nickname,uid:u.uid,goal,...(parts.length===6&&parts.every(i=>i>=0)?{parts}:{}),creatorVerified:ud.creatorVerified===true,streak:ud.streak||0,ts:serverTimestamp()},base+k);
       return "ok";
     }
     return "limite";
@@ -2833,7 +2844,7 @@ function buildFI(id,item){
     const t=item.ts?.toDate?new Date(item.ts.toDate()).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}):"-";
     const c=_COMBOS[item.goal]||["Combo","jugar mejor"];
     const badge=_isVerifiedCreator(item)?"<img src='"+CREATOR_BADGE_IMG+"' class='verified-badge' style='width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-left:4px;' title='Creador Verificado'/>":"";
-    el.innerHTML=`<div class='fi-head'><span class='fi-user'>⚔️ <span class="fi-nick" data-nick="${_h(item.nickname||"User")}">${_h(item.nickname||"User")}</span>${badge}${_streakBadgeHtml(item)}</span><span class='fi-time'>${t}</span></div><div class='fi-result' style='white-space:pre-wrap;'><b>Combo «${c[0]}»</b>\nPara ${c[1]}</div><div class='fi-reactions'>${_likeButtonHtml(id,item)}</div>`;
+    el.innerHTML=`<div class='fi-head'><span class='fi-user'>⚔️ <span class="fi-nick" data-nick="${_h(item.nickname||"User")}">${_h(item.nickname||"User")}</span>${badge}${_streakBadgeHtml(item)}</span><span class='fi-time'>${t}</span></div><div class='fi-result' style='white-space:pre-wrap;'><b>Combo «${c[0]}»</b>\nPara ${c[1]}</div>${_comboIconos(item.parts)}<div class='fi-reactions'>${_likeButtonHtml(id,item)}</div>`;
     return el;
   }
   if(item.type==="hud"){

@@ -3697,8 +3697,21 @@ document.getElementById("waCloseX").addEventListener("click",()=>{
 // Diseño simple: se crea UN solo documento "groupBonus/{uid}" (el candado). No se toca el documento del usuario: las reglas suman +1 al límite
 // de quien tenga ese documento (genAllowed) y aquí el límite efectivo = límite base + 1 si existe. WhatsApp no avisa si de verdad entraste:
 // el crédito se da tras abrir el link y esperar 3 s (igual que antes con el aviso del canal).
-const SG_BUILD="20261226"; // versión de este código: sale en la ventana de créditos para comprobar qué versión corre cada aparato (cámbiala junto con ?v= del index.html)
+const SG_BUILD="20261231"; // versión de este código: sale en la ventana de créditos para comprobar qué versión corre cada aparato (cámbiala junto con ?v= del index.html)
 let _gbErr=""; // último error al leer el candado (para el diagnóstico)
+// ── Regalo de Año Nuevo 2027: +5 sensis/5h permanentes, una vez por cuenta (documento regaloAnio/{uid}; las reglas solo lo permiten desde el 1/1/2027 00:00 UTC-5) ──
+const _NY_OPEN=Date.parse("2027-01-01T00:00:00-05:00");
+let _gyOn=false;
+window.sgRegaloEstado=async()=>{
+  const u=auth.currentUser; if(!u||!nickname) return "sin-sesion";
+  try{ const ex=(await getDoc(doc(db,"regaloAnio",u.uid))).exists(); if(ex&&!_gyOn){ _gyOn=true; myMax+=5; updateCounter(); } return ex?"ya":"libre"; }catch(e){ return "error"; }
+};
+window.sgRegaloAnio=async()=>{
+  const e=await window.sgRegaloEstado(); if(e!=="libre") return e==="ya"?"ya":"error";
+  try{ await setDoc(doc(db,"regaloAnio",auth.currentUser.uid),{nick:nickname,ts:serverTimestamp()}); _gyOn=true; myMax+=5; updateCounter(); return "ok"; }
+  catch(err){ return err&&err.code==="permission-denied"?"pronto":"error"; }
+};
+window.sgLimiteActual=()=>myMax;
 let _gbOn=false; // ¿esta cuenta ya tiene el crédito del grupo? (la verdad la dice el documento groupBonus/{uid})
 const _waGroupDone=()=>_gbOn; // solo cuenta lo guardado en la cuenta: una marca del aparato bloqueaba a otras cuentas (p. ej. al entrar con Google)
 // Al abrir Créditos se vuelve a leer el candado: si lo reclamaste en OTRO aparato, este se entera sin tener que salir y entrar.
@@ -5074,7 +5087,8 @@ async function entrar(googleUID=null){
   // nunca por el nombre. Así, si cambiás de nombre o volvés a entrar con un
   // nombre anterior, tu límite personalizado no se pierde ni se resetea.
   try{ _gbOn=(await getDoc(doc(db,"groupBonus",auth.currentUser.uid))).exists(); }catch(e){ _gbOn=false; _gbErr=(e&&e.code)||"error"; } // crédito único del grupo de WhatsApp
-  myMax=((_udForMax && typeof _udForMax.maxOverride==="number")?_udForMax.maxOverride:MAX_DEF)+(_gbOn?1:0);
+  _gyOn=false; if(Date.now()>=_NY_OPEN){ try{ _gyOn=(await getDoc(doc(db,"regaloAnio",auth.currentUser.uid))).exists(); }catch(e){} } // regalo de Año Nuevo
+  myMax=((_udForMax && typeof _udForMax.maxOverride==="number")?_udForMax.maxOverride:MAX_DEF)+(_gbOn?1:0)+(_gyOn?5:0);
 
   // ID de encuentro: código corto de 6 dígitos numéricos para que un admin
   // pueda ubicar al usuario fácilmente. Se guarda SOLO en Firestore (ligado
@@ -5236,7 +5250,7 @@ async function entrar(googleUID=null){
       addMsg("bot","✅ Tu cuenta fue reactivada por el administrador.");
     }
     if(ud.maxOverride!==null&&ud.maxOverride!==undefined){
-      const _mo=ud.maxOverride+(_gbOn?1:0); // + el crédito permanente del grupo, si lo tiene
+      const _mo=ud.maxOverride+(_gbOn?1:0)+(_gyOn?5:0); // + el crédito permanente del grupo, si lo tiene
       if(!_firstUserSnap&&_mo!==myMax){
         myMax=_mo; updateCounter();
         addMsg("bot","⚙️ El admin cambió tu límite a "+myMax+" sensis/5h.");
